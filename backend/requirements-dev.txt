@@ -1,0 +1,5 @@
+# Dépendances de développement : tests
+-r requirements.txt
+pytest==9.2.0
+# client HTTP utilisé par le TestClient de FastAPI
+httpx2==2.18.0
