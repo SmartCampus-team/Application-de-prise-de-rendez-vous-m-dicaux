@@ -1,0 +1,9 @@
+# Dépendances de l'API Atlas Santé (installées en démo comme en local)
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+alembic==1.20.1
+# Pilote MySQL pour l'environnement de démonstration (cryptography : authentification MySQL 8)
+PyMySQL==1.2.4
+cryptography==51.0.1
