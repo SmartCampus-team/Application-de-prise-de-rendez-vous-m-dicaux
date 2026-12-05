@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.contenu {
+  flex: 1;
+  padding-block: var(--espace-8) var(--espace-12);
+}
+
+/* Lien d'évitement : visible seulement au clavier */
+.lienEvitement {
+  position: absolute;
+  left: var(--espace-4);
+  top: -100px;
+  z-index: 20;
+  padding: var(--espace-2) var(--espace-4);
+  border-radius: var(--rayon-petit);
+  background: var(--primary-700);
+  color: var(--text-on-primary);
+}
+
+.lienEvitement:focus {
+  top: var(--espace-2);
+}
+
+@media (min-width: 1024px) {
+  .contenu {
+    padding-block: var(--espace-12) var(--espace-16);
+  }
+}

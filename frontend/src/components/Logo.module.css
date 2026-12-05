@@ -1,0 +1,21 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-3);
+  color: var(--primary-500);
+}
+
+.symbole {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.nom {
+  font-size: var(--h2-taille);
+  line-height: var(--h2-interligne);
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}

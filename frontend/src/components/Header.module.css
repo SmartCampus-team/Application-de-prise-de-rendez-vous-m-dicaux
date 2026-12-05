@@ -1,0 +1,125 @@
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-6);
+  min-height: var(--hauteur-entete);
+}
+
+.lienLogo {
+  text-decoration: none;
+  border-radius: var(--rayon-petit);
+}
+
+/* Mobile et tablette (< 1024 px) : bouton menu et navigation dépliante sous l'en-tête */
+.boutonMenu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.navigation {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  flex-direction: column;
+  gap: var(--espace-4);
+  padding: var(--espace-4) var(--marge-page) var(--espace-6);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--ombre-douce);
+}
+
+.navigationOuverte {
+  display: flex;
+}
+
+.liens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lien {
+  display: block;
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-moyen);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.lien:hover {
+  color: var(--text-primary);
+  background: var(--bg-muted);
+}
+
+.lienActif,
+.lienActif:hover {
+  color: var(--primary-700);
+  background: var(--primary-100);
+}
+
+.connexion {
+  width: 100%;
+}
+
+/* Tablette : le bouton « Se connecter » garde sa largeur naturelle */
+@media (min-width: 768px) {
+  .connexion {
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+/* Ordinateur (≥ 1024 px) : navigation en ligne dans l'en-tête */
+@media (min-width: 1024px) {
+  .boutonMenu {
+    display: none;
+  }
+
+  .navigation {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espace-6);
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .liens {
+    flex-direction: row;
+  }
+
+  .liens {
+    gap: var(--espace-2);
+  }
+
+  .lien {
+    padding: var(--espace-2) var(--espace-3);
+    white-space: nowrap;
+  }
+}

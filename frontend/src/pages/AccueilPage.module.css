@@ -1,0 +1,119 @@
+.bandeau {
+  display: grid;
+  gap: var(--espace-8);
+  padding: var(--espace-8) var(--espace-6);
+  border-radius: var(--rayon-grand);
+  background: linear-gradient(135deg, var(--primary-100), var(--bg-surface) 70%);
+  border: 1px solid var(--border-default);
+}
+
+.texteBandeau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+}
+
+.surtitre {
+  color: var(--primary-500);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.titre {
+  max-width: 18ch;
+}
+
+.introduction {
+  max-width: 56ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  margin-top: var(--espace-2);
+}
+
+.etapes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  margin-top: var(--espace-10);
+}
+
+/* 1 colonne sur mobile, 3 colonnes dès qu'il y a la place */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espace-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  padding: var(--espace-6);
+}
+
+.numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--espace-2);
+  border-radius: 50%;
+  background: var(--primary-100);
+  color: var(--primary-700);
+  font-weight: 700;
+}
+
+/* Illustration : affichée seulement sur ordinateur */
+.illustration {
+  display: none;
+}
+
+.carteExemple {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--espace-3) var(--espace-4);
+  width: 100%;
+  max-width: 340px;
+  padding: var(--espace-5);
+  transform: rotate(-2deg);
+}
+
+.icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rayon-moyen);
+  background: var(--success-100);
+  color: var(--success-500);
+}
+
+.medecinExemple {
+  grid-column: 1 / -1;
+  padding-top: var(--espace-3);
+  border-top: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .bandeau {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    padding: var(--espace-16) var(--espace-12);
+  }
+
+  .illustration {
+    display: flex;
+    justify-content: center;
+  }
+}
