@@ -1,0 +1,31 @@
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.pastille {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ok {
+  background: var(--success-100);
+  color: var(--success-500);
+}
+
+.degrade {
+  background: var(--warning-100);
+  color: var(--warning-500);
+}
+
+.hors-ligne {
+  background: var(--danger-100);
+  color: var(--danger-500);
+}
