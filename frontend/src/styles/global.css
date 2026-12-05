@@ -1,0 +1,190 @@
+/* Styles de base communs à toutes les pages. Les composants ont leur propre fichier .module.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--police);
+  font-size: var(--corps-taille);
+  line-height: var(--corps-interligne);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--primary-500);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary-200);
+  outline-offset: 2px;
+}
+
+/* Styles de texte Figma */
+.texte-display {
+  font-size: var(--display-taille);
+  line-height: var(--display-interligne);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.titre-h1 {
+  font-size: var(--h1-taille);
+  line-height: var(--h1-interligne);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.titre-h2 {
+  font-size: var(--h2-taille);
+  line-height: var(--h2-interligne);
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.titre-h3 {
+  font-size: var(--h3-taille);
+  line-height: var(--h3-interligne);
+  font-weight: 600;
+}
+
+.texte-petit {
+  font-size: var(--petit-taille);
+  line-height: var(--petit-interligne);
+}
+
+.texte-legende {
+  font-size: var(--legende-taille);
+  line-height: var(--legende-interligne);
+  font-weight: 500;
+}
+
+.texte-secondaire {
+  color: var(--text-secondary);
+}
+
+/* Conteneur centré, largeur maximale identique sur toutes les pages */
+.conteneur {
+  width: 100%;
+  max-width: calc(var(--largeur-contenu) + 2 * var(--marge-page));
+  margin-inline: auto;
+  padding-inline: var(--marge-page);
+}
+
+/* Boutons — 5 variantes du composant Figma « Bouton » */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-height: 48px;
+  padding: var(--espace-3) var(--espace-6);
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon-moyen);
+  font-size: var(--bouton-taille);
+  line-height: var(--bouton-interligne);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bouton--primaire {
+  background: var(--primary-500);
+  color: var(--text-on-primary);
+}
+
+.bouton--primaire:hover {
+  background: var(--primary-700);
+}
+
+.bouton--secondaire {
+  background: var(--primary-100);
+  color: var(--primary-700);
+}
+
+.bouton--secondaire:hover {
+  background: var(--primary-200);
+}
+
+.bouton--contour {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.bouton--contour:hover {
+  border-color: var(--primary-500);
+  color: var(--primary-500);
+}
+
+.bouton--danger {
+  background: var(--danger-500);
+  color: var(--text-on-primary);
+}
+
+.bouton--contour-danger {
+  background: var(--bg-surface);
+  border-color: var(--danger-500);
+  color: var(--danger-500);
+}
+
+/* Carte blanche avec l'ombre Figma « Ombre/Douce » */
+.carte {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-douce);
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
