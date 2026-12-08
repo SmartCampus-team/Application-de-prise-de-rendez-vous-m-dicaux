@@ -7,3 +7,5 @@ alembic==1.20.1
 # Pilote MySQL pour l'environnement de démonstration (cryptography : authentification MySQL 8)
 PyMySQL==1.2.4
 cryptography==51.0.1
+# Hachage des mots de passe (BNF01)
+bcrypt==5.1.0
