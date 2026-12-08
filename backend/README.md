@@ -12,6 +12,7 @@ source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env               # Windows : copy .env.example .env
 alembic upgrade head
+python -m scripts.donnees_fictives
 uvicorn app.main:app --reload
 ```
 
@@ -72,6 +73,35 @@ GRANT ALL PRIVILEGES ON atlas_sante.* TO 'atlas'@'%';
 
 Puis, dans `.env` : `DATABASE_URL=mysql+pymysql://atlas:motdepasse@localhost:3306/atlas_sante?charset=utf8mb4`
 et `alembic upgrade head`.
+
+### Modèle de données
+
+Les 10 tables, le MCD, le MLD et les règles de gestion portées par la base sont décrits dans
+[docs/base-de-donnees/mcd-mld.md](../docs/base-de-donnees/mcd-mld.md). La règle centrale :
+un créneau n'appartient qu'à un seul rendez-vous actif, garanti par la contrainte
+`uq_rendez_vous_creneau_actif` de la table `rendez_vous`.
+
+### Données fictives
+
+Après `alembic upgrade head` :
+
+```bash
+python -m scripts.donnees_fictives                  # ne fait rien si la base contient déjà des données
+python -m scripts.donnees_fictives --reinitialiser  # vide les tables puis recharge tout
+```
+
+Le script crée 6 spécialités, 8 médecins avec leurs horaires, 3 patients, une secrétaire et
+un administrateur. Tous les comptes ont le mot de passe `AtlasSante2026!`.
+
+| Rôle | Compte de test |
+|---|---|
+| Patient | `patient@atlas-sante.test` |
+| Médecin | `salma.benali@atlas-sante.test` |
+| Secrétaire | `secretaire@atlas-sante.test` |
+| Administrateur | `admin@atlas-sante.test` |
+
+Ces comptes ne servent qu'au développement et à la démonstration : ne jamais les créer sur
+une base qui contient de vraies données de patients.
 
 ## Variables d'environnement
 
