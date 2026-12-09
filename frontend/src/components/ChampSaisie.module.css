@@ -1,0 +1,68 @@
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.libelle {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cadre {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cadre:focus-within {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px var(--primary-100);
+}
+
+.cadreErreur,
+.cadreErreur:focus-within {
+  border-color: var(--danger-500);
+  box-shadow: 0 0 0 3px var(--danger-100);
+}
+
+.saisie {
+  flex: 1;
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font-size: var(--corps-taille);
+  line-height: var(--corps-interligne);
+  outline: none;
+}
+
+.saisie::placeholder {
+  color: var(--text-tertiary);
+}
+
+.bascule {
+  margin-right: var(--espace-2);
+  padding: var(--espace-2) var(--espace-3);
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: transparent;
+  font-weight: 600;
+  color: var(--primary-500);
+  cursor: pointer;
+}
+
+.bascule:hover {
+  background: var(--primary-100);
+}
+
+.erreur {
+  color: var(--danger-500);
+}

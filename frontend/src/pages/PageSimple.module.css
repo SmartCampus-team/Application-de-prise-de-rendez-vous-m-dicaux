@@ -27,3 +27,8 @@
     padding: var(--espace-12) var(--espace-10);
   }
 }
+
+.chargement {
+  padding: var(--espace-16) var(--marge-page);
+  text-align: center;
+}
