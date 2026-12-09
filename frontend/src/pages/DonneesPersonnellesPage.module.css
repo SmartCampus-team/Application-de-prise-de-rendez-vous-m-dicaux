@@ -1,0 +1,71 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-8);
+  max-width: 820px;
+  margin-inline: auto;
+  padding: var(--espace-8) var(--espace-6);
+}
+
+.page section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.surtitre {
+  color: var(--primary-500);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* Le tableau défile horizontalement sur mobile plutôt que de déborder */
+.tableauDefilant {
+  overflow-x: auto;
+}
+
+.tableau {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: var(--petit-taille);
+  line-height: var(--petit-interligne);
+}
+
+.tableau th,
+.tableau td {
+  padding: var(--espace-3);
+  border-bottom: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tableau thead th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.liste {
+  margin: 0;
+  padding-left: var(--espace-6);
+}
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  padding-top: var(--espace-6);
+  border-top: 1px solid var(--border-default);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: var(--espace-12);
+  }
+}
