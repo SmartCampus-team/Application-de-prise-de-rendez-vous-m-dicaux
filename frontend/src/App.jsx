@@ -41,7 +41,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'donnees-personnelles',
-        element: <PageEnConstruction titre="Données personnelles" livraison="Information loi 09-08, Sprint 1" />,
+        lazy: page(() => import('./pages/DonneesPersonnellesPage.jsx')),
       },
       {
         path: 'espace-medecin',
