@@ -9,3 +9,5 @@ PyMySQL==1.2.4
 cryptography==51.0.1
 # Hachage des mots de passe (BNF01)
 bcrypt==5.1.0
+# Jetons de connexion JWT
+PyJWT==2.15.1

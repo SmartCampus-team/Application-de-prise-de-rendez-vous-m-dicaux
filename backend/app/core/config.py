@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     # Adresses du site autorisées à appeler l'API, séparées par des virgules
     cors_origines: str = "http://localhost:5173"
 
+    # Jetons de connexion (JWT) : changer la clé en démonstration, au moins 32 caractères
+    jwt_cle_secrete: str = "cle-de-developpement-a-remplacer-en-demonstration"
+    jwt_duree_minutes: int = 120
+
     @property
     def liste_cors_origines(self) -> list[str]:
         return [origine.strip() for origine in self.cors_origines.split(",") if origine.strip()]

@@ -188,3 +188,37 @@ textarea {
   white-space: nowrap;
   border: 0;
 }
+
+/* Formulaires : champs empilés, bouton d'envoi pleine largeur sur mobile */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-5);
+}
+
+.formulaire .bouton[type='submit'] {
+  width: 100%;
+}
+
+/* Messages affichés au-dessus d'un formulaire ou d'une liste */
+.alerte {
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-moyen);
+  font-size: var(--petit-taille);
+  line-height: var(--petit-interligne);
+}
+
+.alerte--erreur {
+  background: var(--danger-100);
+  color: var(--danger-500);
+}
+
+.alerte--succes {
+  background: var(--success-100);
+  color: var(--success-500);
+}
+
+.alerte--info {
+  background: var(--primary-100);
+  color: var(--primary-700);
+}
