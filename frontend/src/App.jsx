@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
 
+import RouteProtegee from './components/RouteProtegee.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
 import AccueilPage from './pages/AccueilPage.jsx'
 import PageChargement from './pages/PageChargement.jsx'
@@ -28,7 +29,11 @@ const router = createBrowserRouter([
       },
       {
         path: 'mes-rendez-vous',
-        element: <PageEnConstruction titre="Mes rendez-vous" livraison="Rendez-vous à venir et historique, Sprint 2" />,
+        element: (
+          <RouteProtegee roles={['patient']}>
+            <PageEnConstruction titre="Mes rendez-vous" livraison="Rendez-vous à venir et historique, Sprint 2" />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'connexion',
@@ -40,15 +45,27 @@ const router = createBrowserRouter([
       },
       {
         path: 'espace-medecin',
-        element: <PageEnConstruction titre="Espace médecin" livraison="Agenda du médecin, Sprint 3" />,
+        element: (
+          <RouteProtegee roles={['medecin']}>
+            <PageEnConstruction titre="Espace médecin" livraison="Agenda du médecin, Sprint 3" />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'espace-secretariat',
-        element: <PageEnConstruction titre="Espace secrétariat" livraison="Planning de tous les médecins, Sprint 3" />,
+        element: (
+          <RouteProtegee roles={['secretaire']}>
+            <PageEnConstruction titre="Espace secrétariat" livraison="Planning de tous les médecins, Sprint 3" />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'admin',
-        element: <PageEnConstruction titre="Administration" livraison="Spécialités et médecins, Sprint 1" />,
+        element: (
+          <RouteProtegee roles={['admin']}>
+            <PageEnConstruction titre="Administration" livraison="Spécialités et médecins, Sprint 1" />
+          </RouteProtegee>
+        ),
       },
       { path: '*', Component: PageIntrouvable },
     ],

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import JetonInvalide, decoder_jeton
-from app.models import Utilisateur
+from app.models import CodeRole, Utilisateur
 from app.repositories.utilisateur_repository import UtilisateurRepository
 
 schema_jeton = HTTPBearer(auto_error=False, description="Jeton obtenu par POST /auth/login")
@@ -32,3 +32,24 @@ def get_utilisateur_courant(
     if utilisateur is None or not utilisateur.actif:
         raise _non_authentifie("Session expirée ou invalide. Reconnectez-vous.")
     return utilisateur
+
+
+MESSAGE_ACCES_REFUSE = "Vous n'avez pas accès à cette fonctionnalité."
+
+
+def exiger_role(*roles: CodeRole):
+    """Dépendance qui laisse passer seulement les rôles donnés (BNF02).
+
+    Usage : utilisateur: Utilisateur = Depends(exiger_role(CodeRole.ADMIN))
+    Sans connexion : 401. Connecté avec un autre rôle : 403.
+    """
+    autorises = frozenset(roles)
+
+    def verifier_role(utilisateur: Utilisateur = Depends(get_utilisateur_courant)) -> Utilisateur:
+        if utilisateur.role.code not in autorises:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, MESSAGE_ACCES_REFUSE)
+        return utilisateur
+
+    # Lu par tests/test_matrice_roles.py pour vérifier toutes les routes protégées
+    verifier_role.roles_autorises = autorises
+    return verifier_role
