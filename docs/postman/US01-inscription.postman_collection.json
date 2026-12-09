@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "Atlas Santé · US01 Créer un compte patient",
+    "description": "Recette de POST /auth/register. Lancer l'API (uvicorn) puis « Run collection » dans l'ordre.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "emailTest",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Inscription réussie (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prenom\": \"Sara\",\n  \"nom\": \"Bennani\",\n  \"email\": \"{{emailTest}}\",\n  \"telephone\": \"06 12 34 56 78\",\n  \"mot_de_passe\": \"Rendezvous2026\",\n  \"confirmation_mot_de_passe\": \"Rendezvous2026\",\n  \"consentement\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('emailTest', `Patient.${Date.now()}@Exemple.ma`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const corps = pm.response.json();",
+              "pm.test('Jeton renvoyé', () => pm.expect(corps.access_token).to.be.a('string'));",
+              "pm.test('Rôle patient', () => pm.expect(corps.utilisateur.role).to.eql('patient'));",
+              "pm.test('E-mail en minuscules', () => pm.expect(corps.utilisateur.email).to.eql(pm.collectionVariables.get('emailTest').toLowerCase()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Même adresse refusée (409, RG01)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prenom\": \"Sara\",\n  \"nom\": \"Bennani\",\n  \"email\": \"{{emailTest}}\",\n  \"telephone\": \"06 12 34 56 78\",\n  \"mot_de_passe\": \"Rendezvous2026\",\n  \"confirmation_mot_de_passe\": \"Rendezvous2026\",\n  \"consentement\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Message clair', () => pm.expect(pm.response.json().detail).to.include('existe déjà'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Mot de passe trop court (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prenom\": \"Sara\",\n  \"nom\": \"Bennani\",\n  \"email\": \"court.{{$timestamp}}@exemple.ma\",\n  \"telephone\": \"06 12 34 56 78\",\n  \"mot_de_passe\": \"court12\",\n  \"confirmation_mot_de_passe\": \"court12\",\n  \"consentement\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422', () => pm.response.to.have.status(422));",
+              "pm.test('Erreur sur mot_de_passe', () => pm.expect(pm.response.json().detail.map(e => e.loc.at(-1))).to.include('mot_de_passe'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Consentement non coché (422, BNF04)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prenom\": \"Sara\",\n  \"nom\": \"Bennani\",\n  \"email\": \"consentement.{{$timestamp}}@exemple.ma\",\n  \"telephone\": \"06 12 34 56 78\",\n  \"mot_de_passe\": \"Rendezvous2026\",\n  \"confirmation_mot_de_passe\": \"Rendezvous2026\",\n  \"consentement\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422', () => pm.response.to.have.status(422));",
+              "pm.test('Erreur sur consentement', () => pm.expect(pm.response.json().detail.map(e => e.loc.at(-1))).to.include('consentement'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Connexion avec le nouveau compte (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailTest}}\",\n  \"mot_de_passe\": \"Rendezvous2026\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

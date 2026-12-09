@@ -6,7 +6,9 @@ from app.core.dependances import get_utilisateur_courant
 from app.models import Utilisateur
 from app.repositories.utilisateur_repository import UtilisateurRepository
 from app.schemas.auth import DemandeConnexion, ReponseJeton, UtilisateurConnecte
+from app.schemas.inscription import DemandeInscription
 from app.services.auth_service import AuthService, CompteDesactive, IdentifiantsInvalides
+from app.services.inscription_service import EmailDejaUtilise, InscriptionService
 
 TAG = {"name": "authentification", "description": "Connexion, création de compte et session"}
 
@@ -47,3 +49,17 @@ def se_connecter(demande: DemandeConnexion, service: AuthService = Depends(get_a
 )
 def lire_compte_connecte(utilisateur: Utilisateur = Depends(get_utilisateur_courant)) -> UtilisateurConnecte:
     return UtilisateurConnecte.depuis(utilisateur)
+
+
+@router.post(
+    "/register",
+    response_model=ReponseJeton,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer un compte patient (BF01) ; le patient est connecté dans la foulée",
+    responses={status.HTTP_409_CONFLICT: {"description": "Adresse e-mail déjà utilisée (RG01)"}},
+)
+def creer_compte(demande: DemandeInscription, session: Session = Depends(get_db)) -> ReponseJeton:
+    try:
+        return InscriptionService(session).creer_compte_patient(demande)
+    except EmailDejaUtilise:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Un compte existe déjà avec cette adresse e-mail.") from None

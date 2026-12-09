@@ -40,6 +40,10 @@ const router = createBrowserRouter([
         lazy: page(() => import('./pages/ConnexionPage.jsx')),
       },
       {
+        path: 'inscription',
+        lazy: page(() => import('./pages/InscriptionPage.jsx')),
+      },
+      {
         path: 'donnees-personnelles',
         lazy: page(() => import('./pages/DonneesPersonnellesPage.jsx')),
       },

@@ -1,0 +1,60 @@
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-6);
+  max-width: 560px;
+  margin-inline: auto;
+  padding: var(--espace-8) var(--espace-6);
+}
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+/* Prénom et nom côte à côte dès la tablette */
+.ligne {
+  display: grid;
+  gap: var(--espace-5);
+}
+
+/* Case de consentement obligatoire (BNF04, loi 09-08) */
+.consentement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  cursor: pointer;
+}
+
+.case input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--primary-500);
+}
+
+.erreur {
+  color: var(--danger-500);
+}
+
+.pied {
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .carte {
+    padding: var(--espace-10);
+  }
+
+  .ligne {
+    grid-template-columns: 1fr 1fr;
+  }
+}

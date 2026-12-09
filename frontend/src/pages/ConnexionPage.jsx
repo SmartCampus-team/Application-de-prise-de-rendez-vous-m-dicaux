@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { seConnecter } from '../api/auth.js'
 import { ACCUEIL_PAR_ROLE } from '../auth/roles.js'
@@ -94,6 +94,10 @@ export default function ConnexionPage() {
             {envoi ? 'Connexion…' : 'Se connecter'}
           </button>
         </form>
+
+        <p className={`texte-petit texte-secondaire ${styles.pied}`}>
+          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+        </p>
       </section>
     </div>
   )
