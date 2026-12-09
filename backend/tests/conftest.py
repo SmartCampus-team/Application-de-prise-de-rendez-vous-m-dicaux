@@ -4,6 +4,7 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["ENVIRONNEMENT"] = "test"
+os.environ["JWT_CLE_SECRETE"] = "cle-secrete-reservee-aux-tests-automatiques"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -12,21 +13,35 @@ from sqlalchemy.orm import Session  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 import app.models  # noqa: E402,F401  (enregistre toutes les tables)
-from app.core.database import Base  # noqa: E402
+from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
 
 @pytest.fixture
-def client() -> TestClient:
-    with TestClient(app) as client_de_test:
-        yield client_de_test
+def moteur():
+    """Base en mémoire neuve, avec toutes les tables, pour un seul test."""
+    moteur_de_test = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(moteur_de_test)
+    yield moteur_de_test
+    moteur_de_test.dispose()
 
 
 @pytest.fixture
-def session() -> Session:
-    """Session sur une base en mémoire neuve, avec toutes les tables, pour un seul test."""
-    moteur = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(moteur)
+def session(moteur) -> Session:
+    """Session pour préparer les données d'un test ; l'API lit la même base."""
     with Session(moteur) as session_de_test:
         yield session_de_test
-    moteur.dispose()
+
+
+@pytest.fixture
+def client(moteur) -> TestClient:
+    """Client HTTP de l'API, branché sur la base du test."""
+
+    def session_de_test():
+        with Session(moteur) as session_api:
+            yield session_api
+
+    app.dependency_overrides[get_db] = session_de_test
+    with TestClient(app) as client_de_test:
+        yield client_de_test
+    app.dependency_overrides.clear()
