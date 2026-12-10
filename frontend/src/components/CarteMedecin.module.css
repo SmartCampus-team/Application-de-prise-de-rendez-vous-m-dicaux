@@ -1,0 +1,64 @@
+.carte {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.carte:hover {
+  border-color: var(--primary-200);
+  transform: translateY(-1px);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--primary-100);
+  color: var(--primary-700);
+  font-weight: 700;
+}
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.specialites {
+  font-weight: 600;
+  color: var(--primary-500);
+}
+
+/* Présentation limitée à deux lignes */
+.presentation {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.indisponible {
+  align-self: flex-start;
+  margin-top: var(--espace-1);
+  padding: 2px var(--espace-2);
+  border-radius: var(--rayon-pilule);
+  background: var(--warning-100);
+  color: var(--warning-500);
+}
+
+.chevron {
+  align-self: center;
+  color: var(--text-tertiary);
+}
