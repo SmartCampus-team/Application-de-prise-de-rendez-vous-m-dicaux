@@ -1,23 +1,26 @@
 import { Link } from 'react-router'
 
+import { listerMedecins, listerSpecialites } from '../api/medecins.js'
+import { useAuth } from '../auth/useAuth.js'
+import CarteMedecin from '../components/CarteMedecin.jsx'
+import IconeSpecialite from '../components/IconeSpecialite.jsx'
+import { useChargement } from '../hooks/useChargement.js'
 import styles from './AccueilPage.module.css'
 
-const ETAPES = [
-  {
-    numero: 1,
-    titre: 'Choisissez un médecin',
-    texte: 'Par spécialité ou par nom, parmi les praticiens de la clinique.',
-  },
-  { numero: 2, titre: 'Choisissez un créneau', texte: 'Seules les disponibilités réelles du médecin sont proposées.' },
-  { numero: 3, titre: 'Recevez la confirmation', texte: 'Retrouvez, modifiez ou annulez vos rendez-vous en ligne.' },
-]
-
+// Écran 04 « Accueil patient » du prototype, en version site web (US05).
+// L'encart « prochain rendez-vous » de l'écran 04 arrivera avec US13 (Sprint 2).
 export default function AccueilPage() {
+  const { utilisateur } = useAuth()
+  const specialites = useChargement((signal) => listerSpecialites({ signal }), [])
+  const medecins = useChargement((signal) => listerMedecins({}, { signal }), [])
+
   return (
     <div className="conteneur">
       <section className={styles.bandeau} aria-labelledby="titre-accueil">
         <div className={styles.texteBandeau}>
-          <p className={`texte-legende ${styles.surtitre}`}>Clinique Atlas</p>
+          <p className={`texte-legende ${styles.surtitre}`}>
+            {utilisateur ? `Bonjour ${utilisateur.prenom}` : 'Clinique Atlas'}
+          </p>
           <h1 id="titre-accueil" className={`texte-display ${styles.titre}`}>
             Prenez rendez-vous avec votre médecin, sans attendre au téléphone
           </h1>
@@ -29,9 +32,11 @@ export default function AccueilPage() {
             <Link to="/medecins" className="bouton bouton--primaire">
               Trouver un médecin
             </Link>
-            <Link to="/connexion" className="bouton bouton--contour">
-              Se connecter
-            </Link>
+            {!utilisateur && (
+              <Link to="/connexion" className="bouton bouton--contour">
+                Se connecter
+              </Link>
+            )}
           </div>
         </div>
 
@@ -60,21 +65,55 @@ export default function AccueilPage() {
         </div>
       </section>
 
-      <section aria-labelledby="titre-etapes" className={styles.etapes}>
-        <h2 id="titre-etapes" className="titre-h2">
-          Comment ça marche
+      <section aria-labelledby="titre-specialites" className={styles.section}>
+        <h2 id="titre-specialites" className="titre-h2">
+          Spécialités
         </h2>
-        <ol className={styles.grille}>
-          {ETAPES.map(({ numero, titre, texte }) => (
-            <li key={numero} className={`carte ${styles.etape}`}>
-              <span className={styles.numero} aria-hidden="true">
-                {numero}
-              </span>
-              <h3 className="titre-h3">{titre}</h3>
-              <p className="texte-petit texte-secondaire">{texte}</p>
+        {specialites.erreur && <p className="alerte alerte--erreur">{specialites.erreur.message}</p>}
+        <ul className={styles.tuiles}>
+          {(specialites.donnees ?? []).map((specialite) => (
+            <li key={specialite.id}>
+              <Link to={`/medecins?specialite=${specialite.slug}`} className={`carte ${styles.tuile}`}>
+                <span className={styles.pictogramme}>
+                  <IconeSpecialite slug={specialite.slug} />
+                </span>
+                <span className="texte-petit">{specialite.nom}</span>
+              </Link>
             </li>
           ))}
-        </ol>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-medecins" className={styles.section}>
+        <div className={styles.enteteSection}>
+          <h2 id="titre-medecins" className="titre-h2">
+            Nos médecins
+          </h2>
+          <Link to="/medecins" className="texte-petit">
+            Rechercher un médecin
+          </Link>
+        </div>
+        {medecins.chargement && !medecins.donnees && (
+          <p className="texte-secondaire" role="status">
+            Chargement des médecins…
+          </p>
+        )}
+        {medecins.erreur && (
+          <div className="alerte alerte--erreur" role="alert">
+            {medecins.erreur.message}{' '}
+            <button type="button" className={styles.reessayer} onClick={medecins.recharger}>
+              Réessayer
+            </button>
+          </div>
+        )}
+        {medecins.donnees?.length === 0 && <p className="texte-secondaire">Aucun médecin pour le moment.</p>}
+        <ul className={styles.grilleMedecins}>
+          {(medecins.donnees ?? []).map((medecin) => (
+            <li key={medecin.id}>
+              <CarteMedecin medecin={medecin} />
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )

@@ -28,6 +28,10 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'medecins/:id',
+        element: <PageEnConstruction titre="Profil du médecin" livraison="Disponibilités jour par jour, Sprint 1" />,
+      },
+      {
         path: 'mes-rendez-vous',
         element: (
           <RouteProtegee roles={['patient']}>
