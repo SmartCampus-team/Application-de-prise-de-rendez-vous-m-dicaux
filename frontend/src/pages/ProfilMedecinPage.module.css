@@ -1,0 +1,110 @@
+.retour {
+  display: inline-block;
+  margin-bottom: var(--espace-4);
+  color: var(--text-secondary);
+}
+
+/* Mobile : profil puis créneaux ; ordinateur : profil à gauche, créneaux à droite (écran 06 web) */
+.colonnes {
+  display: grid;
+  gap: var(--espace-6);
+  align-items: start;
+}
+
+.profil,
+.disponibilites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  min-width: 0;
+  padding: var(--espace-6);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--primary-100);
+  color: var(--primary-700);
+  font-size: var(--h1-taille);
+  font-weight: 700;
+}
+
+.specialites {
+  font-weight: 600;
+  color: var(--primary-500);
+}
+
+.infos {
+  display: grid;
+  gap: var(--espace-3);
+  margin: 0;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--border-default);
+}
+
+.infos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.jourLong::first-letter {
+  text-transform: uppercase;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--espace-2);
+  transition: opacity 0.15s ease;
+}
+
+.grille[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.aucun {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  padding: var(--espace-5);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-muted);
+}
+
+.choix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--border-default);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-4);
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--espace-10) var(--espace-6);
+}
+
+@media (min-width: 1024px) {
+  .colonnes {
+    grid-template-columns: 360px 1fr;
+  }
+
+  .profil {
+    position: sticky;
+    top: calc(var(--hauteur-entete) + var(--espace-6));
+  }
+
+  .disponibilites {
+    padding: var(--espace-8);
+  }
+}

@@ -29,7 +29,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'medecins/:id',
-        element: <PageEnConstruction titre="Profil du médecin" livraison="Disponibilités jour par jour, Sprint 1" />,
+        lazy: page(() => import('./pages/ProfilMedecinPage.jsx')),
       },
       {
         path: 'mes-rendez-vous',
