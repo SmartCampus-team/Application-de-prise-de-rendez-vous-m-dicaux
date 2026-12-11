@@ -11,3 +11,5 @@ cryptography==51.0.1
 bcrypt==5.1.0
 # Jetons de connexion JWT
 PyJWT==2.15.1
+# Fuseau horaire de la clinique (Africa/Casablanca), indispensable sous Windows
+tzdata==2026.6
