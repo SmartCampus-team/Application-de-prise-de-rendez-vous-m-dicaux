@@ -1,0 +1,140 @@
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  margin-bottom: var(--espace-6);
+}
+
+.choixMedecin,
+.duree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  max-width: 320px;
+  font-weight: 600;
+}
+
+.choixMedecin {
+  margin-bottom: var(--espace-6);
+}
+
+.choixMedecin select,
+.duree select,
+.plage input {
+  min-height: 44px;
+  padding: var(--espace-2) var(--espace-3);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  font-weight: 400;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-6);
+  padding: var(--espace-6);
+}
+
+/* Mobile : un bloc par jour ; ordinateur : une ligne par jour (maquette US08) */
+.semaine {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-default);
+}
+
+.jour {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espace-3);
+  padding: var(--espace-4) 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.nomJour {
+  grid-column: 1;
+}
+
+.plages {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.plage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espace-2);
+  width: 100%;
+}
+
+.plage input {
+  min-width: 0;
+  padding-inline: var(--espace-2);
+}
+
+.supprimer {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.supprimer:hover {
+  background: var(--danger-100);
+  color: var(--danger-500);
+}
+
+.ajouter {
+  grid-column: 2;
+  grid-row: 1;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: var(--primary-500);
+  cursor: pointer;
+}
+
+.erreur {
+  flex-basis: 100%;
+  color: var(--danger-500);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 1024px) {
+  .formulaire {
+    padding: var(--espace-8);
+  }
+
+  .jour {
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+  }
+
+  .plages {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .plage {
+    display: inline-flex;
+    width: auto;
+  }
+
+  .ajouter {
+    grid-column: 3;
+  }
+}

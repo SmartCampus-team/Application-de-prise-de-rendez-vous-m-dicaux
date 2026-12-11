@@ -55,7 +55,11 @@ const router = createBrowserRouter([
         path: 'espace-medecin',
         element: (
           <RouteProtegee roles={['medecin']}>
-            <PageEnConstruction titre="Espace médecin" livraison="Agenda du médecin, Sprint 3" />
+            <PageEnConstruction
+              titre="Espace médecin"
+              livraison="Agenda du médecin, Sprint 3"
+              action={{ vers: '/horaires', libelle: 'Gérer mes horaires' }}
+            />
           </RouteProtegee>
         ),
       },
@@ -63,9 +67,18 @@ const router = createBrowserRouter([
         path: 'espace-secretariat',
         element: (
           <RouteProtegee roles={['secretaire']}>
-            <PageEnConstruction titre="Espace secrétariat" livraison="Planning de tous les médecins, Sprint 3" />
+            <PageEnConstruction
+              titre="Espace secrétariat"
+              livraison="Planning de tous les médecins, Sprint 3"
+              action={{ vers: '/horaires', libelle: 'Gérer les horaires des médecins' }}
+            />
           </RouteProtegee>
         ),
+      },
+      {
+        path: 'horaires',
+        element: <RouteProtegee roles={['medecin', 'secretaire']} />,
+        children: [{ index: true, lazy: page(() => import('./pages/HorairesPage.jsx')) }],
       },
       {
         path: 'admin',
