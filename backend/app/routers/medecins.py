@@ -24,10 +24,13 @@ def lister_specialites(service: MedecinService = Depends(get_medecin_service)) -
 @router.get(
     "/medecins",
     response_model=list[MedecinResume],
-    summary="Lister les médecins actifs, filtrés par spécialité (BF04, BF05)",
+    summary="Lister les médecins actifs, filtrés par spécialité et par nom (BF04, BF05)",
 )
 def lister_medecins(
     specialite: str | None = Query(None, description="Slug de la spécialité, par exemple cardiologie"),
+    q: str | None = Query(
+        None, min_length=2, max_length=100, description="Nom ou partie du nom, sans tenir compte des accents"
+    ),
     service: MedecinService = Depends(get_medecin_service),
 ) -> list[MedecinResume]:
-    return service.lister(specialite)
+    return service.lister(specialite, q)
