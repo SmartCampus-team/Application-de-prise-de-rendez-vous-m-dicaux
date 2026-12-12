@@ -1,0 +1,75 @@
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  margin-bottom: var(--espace-6);
+}
+
+/* Barre de filtres : les filtres s'empilent sur mobile, se rangent en ligne dès la tablette */
+.filtres {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  margin-bottom: var(--espace-6);
+}
+
+.filtre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  font-weight: 600;
+}
+
+.filtre select {
+  min-height: 48px;
+  padding: var(--espace-3) var(--espace-4);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  font-weight: 400;
+}
+
+.filtre select:focus {
+  border-color: var(--primary-500);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--primary-100);
+}
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  padding: var(--espace-8) var(--espace-6);
+}
+
+/* 1 colonne sur mobile, 2 sur ordinateur */
+.resultats {
+  display: grid;
+  gap: var(--espace-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.15s ease;
+}
+
+.resultats[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+@media (min-width: 768px) {
+  .filtres {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .filtre {
+    min-width: 260px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .resultats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
