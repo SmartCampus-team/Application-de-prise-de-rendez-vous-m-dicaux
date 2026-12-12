@@ -10,8 +10,8 @@ class MedecinService:
         self.medecins = medecins
         self.specialites = specialites
 
-    def lister(self) -> list[MedecinResume]:
-        return [MedecinResume.depuis(m) for m in self.medecins.lister_actifs()]
+    def lister(self, specialite: str | None = None) -> list[MedecinResume]:
+        return [MedecinResume.depuis(m) for m in self.medecins.lister_actifs(specialite)]
 
     def lister_specialites(self) -> list[SpecialiteResume]:
         return [SpecialiteResume.depuis(s) for s in self.specialites.lister_actives()]
