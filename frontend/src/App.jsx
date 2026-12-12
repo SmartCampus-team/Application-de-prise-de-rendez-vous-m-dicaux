@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 
 import RouteProtegee from './components/RouteProtegee.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
@@ -80,11 +80,16 @@ const router = createBrowserRouter([
       },
       {
         path: 'admin',
-        element: (
-          <RouteProtegee roles={['admin']}>
-            <PageEnConstruction titre="Administration" livraison="Spécialités et médecins, Sprint 1" />
-          </RouteProtegee>
-        ),
+        element: <RouteProtegee roles={['admin']} />,
+        children: [
+          {
+            lazy: page(() => import('./layouts/AdminLayout.jsx')),
+            children: [
+              { index: true, element: <Navigate to="specialites" replace /> },
+              { path: 'specialites', lazy: page(() => import('./pages/admin/SpecialitesPage.jsx')) },
+            ],
+          },
+        ],
       },
       { path: '*', Component: PageIntrouvable },
     ],
