@@ -9,8 +9,14 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     const surExpiration = () => setSession(null)
+    // Déconnexion dans un autre onglet : tous les onglets se déconnectent (ordinateur partagé, US03)
+    const surChangementAilleurs = () => setSession(lireSession())
     window.addEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration)
-    return () => window.removeEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration)
+    window.addEventListener('storage', surChangementAilleurs)
+    return () => {
+      window.removeEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration)
+      window.removeEventListener('storage', surChangementAilleurs)
+    }
   }, [])
 
   const connecter = useCallback((reponseConnexion) => setSession(enregistrerSession(reponseConnexion)), [])
