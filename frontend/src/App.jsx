@@ -23,9 +23,7 @@ const router = createBrowserRouter([
       { index: true, Component: AccueilPage },
       {
         path: 'medecins',
-        element: (
-          <PageEnConstruction titre="Trouver un médecin" livraison="Recherche par spécialité et par nom, Sprint 1" />
-        ),
+        lazy: page(() => import('./pages/RecherchePage.jsx')),
       },
       {
         path: 'medecins/:id',
