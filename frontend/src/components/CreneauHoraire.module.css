@@ -1,0 +1,25 @@
+.creneau {
+  min-height: 44px;
+  padding: var(--espace-2) var(--espace-3);
+  border: 1.5px solid var(--primary-200);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  font-weight: 600;
+  color: var(--primary-700);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.creneau:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-100);
+}
+
+.selectionne,
+.selectionne:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-500);
+  color: var(--text-on-primary);
+}

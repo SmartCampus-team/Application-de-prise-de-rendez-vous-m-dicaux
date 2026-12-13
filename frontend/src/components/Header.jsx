@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 
+import { ACCUEIL_PAR_ROLE, LIBELLES_ROLES } from '../auth/roles.js'
+import { useAuth } from '../auth/useAuth.js'
 import Logo from './Logo.jsx'
 import styles from './Header.module.css'
 
@@ -14,6 +16,15 @@ const LIENS = [
 export default function Header() {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const fermerMenu = () => setMenuOuvert(false)
+  const { utilisateur, deconnecter } = useAuth()
+  const navigate = useNavigate()
+
+  // US03 : le jeton est supprimé, puis retour à la connexion sans garder la page dans l'historique
+  function seDeconnecter() {
+    fermerMenu()
+    deconnecter()
+    navigate('/connexion', { replace: true })
+  }
 
   return (
     <header className={styles.entete}>
@@ -58,9 +69,29 @@ export default function Header() {
               </li>
             ))}
           </ul>
-          <Link to="/connexion" className={`bouton bouton--primaire ${styles.connexion}`} onClick={fermerMenu}>
-            Se connecter
-          </Link>
+          {utilisateur ? (
+            <div className={styles.compte}>
+              <Link
+                to={ACCUEIL_PAR_ROLE[utilisateur.role] ?? '/'}
+                className={styles.monEspace}
+                onClick={fermerMenu}
+                title={`Mon espace (${LIBELLES_ROLES[utilisateur.role]})`}
+              >
+                <span className={styles.avatar} aria-hidden="true">
+                  {utilisateur.prenom.charAt(0)}
+                  {utilisateur.nom.charAt(0)}
+                </span>
+                <span className={styles.nomCompte}>{utilisateur.prenom}</span>
+              </Link>
+              <button type="button" className={`bouton bouton--contour ${styles.connexion}`} onClick={seDeconnecter}>
+                Déconnexion
+              </button>
+            </div>
+          ) : (
+            <Link to="/connexion" className={`bouton bouton--primaire ${styles.connexion}`} onClick={fermerMenu}>
+              Se connecter
+            </Link>
+          )}
         </nav>
       </div>
     </header>

@@ -5,7 +5,11 @@
  *   import { api, ErreurApi } from '../api/client.js'
  *   const etat = await api.get('/sante')
  *   await api.post('/auth/register', { email, mot_de_passe })
+ *
+ * Si une personne est connectée, son jeton est ajouté à chaque requête (en-tête Authorization).
  */
+
+import { lireJeton, signalerSessionExpiree } from '../auth/session.js'
 
 export const URL_API = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '')
 
@@ -61,6 +65,7 @@ export async function requeteApi(chemin, { methode = 'GET', corps, entetes = {},
   const annulerSiDemande = () => controleur.abort()
   signal?.addEventListener('abort', annulerSiDemande)
 
+  const jeton = lireJeton()
   let reponse
   try {
     reponse = await fetch(`${URL_API}${chemin}`, {
@@ -68,6 +73,7 @@ export async function requeteApi(chemin, { methode = 'GET', corps, entetes = {},
       headers: {
         Accept: 'application/json',
         ...(corps !== undefined && { 'Content-Type': 'application/json' }),
+        ...(jeton && { Authorization: `Bearer ${jeton}` }),
         ...entetes,
       },
       body: corps !== undefined ? JSON.stringify(corps) : undefined,
@@ -85,6 +91,7 @@ export async function requeteApi(chemin, { methode = 'GET', corps, entetes = {},
   }
 
   const contenu = await lireCorps(reponse)
+  if (reponse.status === 401 && jeton) signalerSessionExpiree()
   if (!reponse.ok) {
     throw new ErreurApi(messageErreur(reponse.status, contenu), { statut: reponse.status, details: contenu })
   }

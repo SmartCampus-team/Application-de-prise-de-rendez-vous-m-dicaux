@@ -1,0 +1,81 @@
+.selecteur {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.bande {
+  display: flex;
+  gap: var(--espace-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: var(--espace-1);
+}
+
+.bande::-webkit-scrollbar {
+  display: none;
+}
+
+.jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 58px;
+  gap: 2px;
+  padding: var(--espace-2) 0;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.jour:hover:not(:disabled) {
+  border-color: var(--primary-500);
+}
+
+.jour:disabled {
+  background: var(--bg-muted);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.numero {
+  font-size: var(--h2-taille);
+  line-height: var(--h2-interligne);
+  font-weight: 700;
+}
+
+.choisi,
+.choisi:hover:not(:disabled) {
+  border-color: var(--primary-500);
+  background: var(--primary-500);
+  color: var(--text-on-primary);
+}
+
+.fleche {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.fleche:hover {
+  color: var(--primary-500);
+  border-color: var(--primary-500);
+}
+
+/* Jour choisi mais sans consultation (par exemple aujourd'hui un samedi) */
+.choisi:disabled {
+  border-color: var(--primary-500);
+  background: var(--primary-100);
+  color: var(--primary-700);
+}

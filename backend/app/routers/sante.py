@@ -7,7 +7,9 @@ from app.repositories.sante_repository import SanteRepository
 from app.schemas.sante import EtatSante
 from app.services.sante_service import SanteService
 
-router = APIRouter(tags=["santé"])
+TAG = {"name": "santé", "description": "État de l'API et de la base de données"}
+
+router = APIRouter(tags=[TAG["name"]])
 
 
 def get_sante_service(session: Session = Depends(get_db)) -> SanteService:
