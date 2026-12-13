@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { erreursParChamp } from '../api/erreurs.js'
 import { creerComptePatient } from '../api/inscription.js'
+import { avecRetour, pageApresConnexion } from '../auth/roles.js'
 import { useAuth } from '../auth/useAuth.js'
 import ChampSaisie from '../components/ChampSaisie.jsx'
 import styles from './InscriptionPage.module.css'
@@ -38,6 +39,8 @@ function verifier(v) {
 // Écran 03 du prototype, en version site web.
 export default function InscriptionPage() {
   const navigate = useNavigate()
+  const [parametres] = useSearchParams()
+  const retour = parametres.get('retour') // créneau choisi avant de créer le compte (US10)
   const { connecter } = useAuth()
   const [valeurs, setValeurs] = useState(VIDE)
   const [erreurs, setErreurs] = useState({})
@@ -60,7 +63,7 @@ export default function InscriptionPage() {
     try {
       const reponse = await creerComptePatient({ ...valeurs, email: valeurs.email.trim() })
       connecter(reponse)
-      navigate('/', { replace: true })
+      navigate(pageApresConnexion(retour, reponse.utilisateur.role), { replace: true })
     } catch (erreur) {
       const parChamp = erreursParChamp(erreur)
       setErreurs(parChamp)
@@ -146,7 +149,7 @@ export default function InscriptionPage() {
         </form>
 
         <p className={`texte-petit texte-secondaire ${styles.pied}`}>
-          Déjà un compte ? <Link to="/connexion">Se connecter</Link>
+          Déjà un compte ? <Link to={avecRetour('/connexion', retour)}>Se connecter</Link>
         </p>
       </section>
     </div>

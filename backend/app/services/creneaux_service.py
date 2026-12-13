@@ -59,6 +59,10 @@ class CreneauxService:
         occupees = self.repository.periodes_occupees(medecin.id, debut_jour, debut_jour + timedelta(days=1))
         return self._creneaux_libres(medecin, jour, occupees)
 
+    def creneaux_prevus(self, medecin: Medecin, jour: date) -> list[Creneau]:
+        """Créneaux du jour d'après les horaires et RG07, qu'ils soient pris ou non (contrôle de la réservation)."""
+        return self._creneaux_libres(medecin, jour, occupees=[])
+
     def prochain_jour_disponible(self, medecin: Medecin, apres: date) -> date | None:
         """Premier jour après `apres` qui a au moins un créneau libre, dans l'horizon de 2 mois."""
         jours_de_consultation = {h.jour_semaine for h in medecin.horaires}

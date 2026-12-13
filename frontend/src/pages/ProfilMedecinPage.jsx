@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 
 import { lireCreneaux, lireMedecin } from '../api/disponibilites.js'
+import { useAuth } from '../auth/useAuth.js'
 import CreneauHoraire from '../components/CreneauHoraire.jsx'
 import SelecteurJour from '../components/SelecteurJour.jsx'
 import { useChargement } from '../hooks/useChargement.js'
@@ -11,6 +12,9 @@ import styles from './ProfilMedecinPage.module.css'
 // Écran 06 « Profil médecin et disponibilités » du prototype, en version site web (US09).
 export default function ProfilMedecinPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { utilisateur } = useAuth()
+  const peutReserver = !utilisateur || utilisateur.role === 'patient'
   const [jourChoisi, setJourChoisi] = useState(null) // null : aujourd'hui, décidé par l'API
   const [creneauChoisi, setCreneauChoisi] = useState(null)
 
@@ -142,10 +146,24 @@ export default function ProfilMedecinPage() {
                     Créneau choisi : <strong>{dateLongue(jourAffiche)}</strong> à{' '}
                     <strong>{heure(creneauDuJour.debut)}</strong>
                   </p>
-                  <button type="button" className="bouton bouton--primaire" disabled>
+                  <button
+                    type="button"
+                    className="bouton bouton--primaire"
+                    disabled={!peutReserver}
+                    onClick={() => navigate(`/reserver?medecin=${id}&debut=${creneauDuJour.debut}`)}
+                  >
                     Continuer
                   </button>
-                  <p className="texte-legende texte-secondaire">La réservation en ligne arrive au Sprint 2.</p>
+                  {!utilisateur && (
+                    <p className="texte-legende texte-secondaire">
+                      Vous vous connecterez ou créerez votre compte à l’étape suivante.
+                    </p>
+                  )}
+                  {!peutReserver && (
+                    <p className="texte-legende texte-secondaire">
+                      La réservation en ligne se fait avec un compte patient.
+                    </p>
+                  )}
                 </div>
               )}
             </>

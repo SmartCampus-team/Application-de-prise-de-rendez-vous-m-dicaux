@@ -1,14 +1,14 @@
 """Fabriques de données pour les tests : comptes, médecins, spécialités, jetons."""
 
 from collections.abc import Iterable
-from datetime import time
+from datetime import datetime, time
 from itertools import count
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import creer_jeton, hacher_mot_de_passe
-from app.models import CodeRole, Horaire, Medecin, Patient, Role, Specialite, Utilisateur
+from app.models import CodeRole, Horaire, Medecin, Patient, RendezVous, Role, Specialite, StatutRendezVous, Utilisateur
 
 MOT_DE_PASSE = "MotDePasse123!"
 _EMPREINTE = hacher_mot_de_passe(MOT_DE_PASSE)  # calculée une fois : bcrypt est volontairement lent
@@ -84,3 +84,28 @@ def entetes(utilisateur: Utilisateur) -> dict[str, str]:
     """En-tête Authorization d'un utilisateur connecté."""
     jeton, _ = creer_jeton(utilisateur.id, utilisateur.role.code.value)
     return {"Authorization": f"Bearer {jeton}"}
+
+
+def creer_rendez_vous(
+    session: Session,
+    patient: Utilisateur,
+    medecin: Medecin,
+    debut: datetime,
+    statut: StatutRendezVous = StatutRendezVous.A_VENIR,
+    motif: str = "Consultation de contrôle",
+) -> RendezVous:
+    """Crée un rendez-vous directement en base (sans les règles de réservation), puis lui donne son statut."""
+    rendez_vous = RendezVous(
+        patient_id=patient.patient.id,
+        medecin_id=medecin.id,
+        date_heure=debut,
+        duree_minutes=medecin.duree_creneau_minutes,
+        motif=motif,
+        cree_par_id=patient.id,
+    )
+    session.add(rendez_vous)
+    session.commit()
+    if statut != StatutRendezVous.A_VENIR:
+        rendez_vous.statut = statut
+        session.commit()
+    return rendez_vous
