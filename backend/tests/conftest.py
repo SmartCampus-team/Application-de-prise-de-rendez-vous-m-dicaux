@@ -45,3 +45,18 @@ def client(moteur) -> TestClient:
     with TestClient(app) as client_de_test:
         yield client_de_test
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def figer_maintenant():
+    """Fige l'heure de la clinique vue par l'API, pour tester les règles de délai (RG07, RG08) :
+
+        figer_maintenant(datetime(2026, 12, 7, 8, 0))
+    """
+    from app.core.horloge import get_horloge
+
+    def figer(moment):
+        app.dependency_overrides[get_horloge] = lambda: (lambda: moment)
+
+    yield figer
+    app.dependency_overrides.pop(get_horloge, None)
