@@ -87,6 +87,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="specialites" replace /> },
               { path: 'specialites', lazy: page(() => import('./pages/admin/SpecialitesPage.jsx')) },
+              { path: 'medecins', lazy: page(() => import('./pages/admin/MedecinsPage.jsx')) },
             ],
           },
         ],
