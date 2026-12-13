@@ -3,7 +3,10 @@ import { NavLink, Outlet } from 'react-router'
 import styles from './AdminLayout.module.css'
 
 // Gabarit de l'espace administrateur (maquette US25) : menu latéral et contenu.
-const RUBRIQUES = [{ vers: '/admin/specialites', libelle: 'Spécialités' }]
+const RUBRIQUES = [
+  { vers: '/admin/specialites', libelle: 'Spécialités' },
+  { vers: '/admin/medecins', libelle: 'Médecins' },
+]
 
 export default function AdminLayout() {
   return (
