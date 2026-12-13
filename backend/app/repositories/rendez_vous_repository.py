@@ -1,7 +1,9 @@
+from datetime import datetime, timedelta
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import RendezVous
+from app.models import RendezVous, StatutRendezVous
 
 
 class RendezVousRepository:
@@ -18,3 +20,16 @@ class RendezVousRepository:
         """Le rendez-vous s'il appartient à ce patient, sinon None : l'API répondra comme s'il n'existait pas."""
         requete = select(RendezVous).where(RendezVous.id == rendez_vous_id, RendezVous.patient_id == patient_id)
         return self.session.scalar(requete)
+
+    def a_venir_du_patient(self, patient_id: int, maintenant: datetime) -> list[RendezVous]:
+        """Rendez-vous « À venir » du patient qui ne sont pas encore terminés à cet instant (RG06)."""
+        requete = (
+            select(RendezVous)
+            .where(
+                RendezVous.patient_id == patient_id,
+                RendezVous.statut == StatutRendezVous.A_VENIR,
+                RendezVous.date_heure > maintenant - timedelta(hours=4),
+            )
+            .order_by(RendezVous.date_heure)
+        )
+        return [r for r in self.session.scalars(requete) if r.date_heure + timedelta(minutes=r.duree_minutes) > maintenant]
