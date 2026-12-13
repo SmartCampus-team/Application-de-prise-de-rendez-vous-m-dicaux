@@ -30,6 +30,11 @@ const router = createBrowserRouter([
         lazy: page(() => import('./pages/ProfilMedecinPage.jsx')),
       },
       {
+        path: 'reserver',
+        element: <RouteProtegee roles={['patient']} />,
+        children: [{ index: true, lazy: page(() => import('./pages/RecapitulatifPage.jsx')) }],
+      },
+      {
         path: 'mes-rendez-vous',
         element: (
           <RouteProtegee roles={['patient']}>
