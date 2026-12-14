@@ -6,11 +6,16 @@ Contrôles, dans cet ordre :
 - RG06 : le patient n'a pas déjà un rendez-vous à ce moment-là, ni un rendez-vous à venir chez ce médecin ;
 - RG05 : le créneau est encore libre.
 Le rendez-vous est créé « À venir », avec son auteur (cree_par) et sa date de création (cree_le) : BNF13.
+
+Double réservation simultanée (US11, BNF06) : si deux patients passent les contrôles au même instant, la
+contrainte UNIQUE (medecin_id, date_heure, actif) de la base n'enregistre que le premier. L'erreur
+d'intégrité du second annule sa transaction et devient une réponse 409.
 """
 
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Medecin, Patient, RendezVous, Utilisateur
@@ -56,8 +61,16 @@ class ReservationService:
             cree_par_id=auteur.id,
         )
         self.session.add(rendez_vous)
-        self.session.commit()
+        self.enregistrer()
         return rendez_vous
+
+    def enregistrer(self) -> None:
+        """Valide la transaction ; si la base refuse le créneau (pris entre-temps), rien n'est enregistré."""
+        try:
+            self.session.commit()
+        except IntegrityError:
+            self.session.rollback()
+            raise ReservationRefusee(409, MESSAGE_CRENEAU_PRIS) from None
 
     def verifier_creneau(self, medecin: Medecin, debut: datetime, patient: Patient) -> None:
         """Lève ReservationRefusee si le patient ne peut pas prendre ce créneau chez ce médecin."""

@@ -70,6 +70,17 @@
   border-color: var(--danger-500);
 }
 
+.alerte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-3);
+}
+
+.alerte p {
+  margin: 0;
+}
+
 .erreur {
   color: var(--danger-500);
 }

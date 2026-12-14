@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { lireCreneaux, lireMedecin } from '../api/disponibilites.js'
 import { useAuth } from '../auth/useAuth.js'
@@ -15,7 +15,10 @@ export default function ProfilMedecinPage() {
   const navigate = useNavigate()
   const { utilisateur } = useAuth()
   const peutReserver = !utilisateur || utilisateur.role === 'patient'
-  const [jourChoisi, setJourChoisi] = useState(null) // null : aujourd'hui, décidé par l'API
+  const [parametres] = useSearchParams()
+  // ?date=AAAA-MM-JJ : jour à afficher en arrivant, par exemple après « Ce créneau vient d'être réservé » (US11)
+  const dateDemandee = /^\d{4}-\d{2}-\d{2}$/.test(parametres.get('date') ?? '') ? parametres.get('date') : null
+  const [jourChoisi, setJourChoisi] = useState(dateDemandee) // null : aujourd'hui, décidé par l'API
   const [creneauChoisi, setCreneauChoisi] = useState(null)
 
   const fiche = useChargement((signal) => lireMedecin(id, { signal }), [id])
