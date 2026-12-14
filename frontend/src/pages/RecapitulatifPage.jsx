@@ -26,6 +26,7 @@ export default function RecapitulatifPage() {
   const [motif, setMotif] = useState('')
   const [erreurMotif, setErreurMotif] = useState('')
   const [erreurServeur, setErreurServeur] = useState('')
+  const [creneauPerdu, setCreneauPerdu] = useState(false)
   const [envoi, setEnvoi] = useState(false)
   const [reserve, setReserve] = useState(null)
 
@@ -45,6 +46,7 @@ export default function RecapitulatifPage() {
 
   const medecin = fiche.donnees
   const jour = debut.slice(0, 10)
+  const autresCreneaux = `/medecins/${medecinId}?date=${jour}` // créneaux libres du même jour, rechargés
 
   async function confirmer(evenement) {
     evenement.preventDefault()
@@ -59,8 +61,14 @@ export default function RecapitulatifPage() {
       setReserve(await reserver({ medecinId, debut, motif: motif.trim() }))
     } catch (erreur) {
       const parChamp = erreursParChamp(erreur)
-      if (parChamp.motif) setErreurMotif(parChamp.motif)
-      else setErreurServeur(erreur.message)
+      if (parChamp.motif) {
+        setErreurMotif(parChamp.motif)
+      } else {
+        setErreurServeur(erreur.message)
+        // 409 : un autre patient a validé ce créneau juste avant (US11) ou autre rendez-vous (RG06) ;
+        // 422 : créneau hors délai (RG07). Dans tous les cas, il faut choisir un autre créneau.
+        setCreneauPerdu(erreur.statut === 409 || erreur.statut === 422)
+      }
     } finally {
       setEnvoi(false)
     }
@@ -83,7 +91,7 @@ export default function RecapitulatifPage() {
 
   return (
     <div className="conteneur">
-      <Link to={`/medecins/${medecinId}`} className={`texte-petit ${styles.retour}`}>
+      <Link to={autresCreneaux} className={`texte-petit ${styles.retour}`}>
         ← Changer de créneau
       </Link>
       <section className={`carte ${styles.carte}`} aria-labelledby="titre-recapitulatif">
@@ -113,9 +121,14 @@ export default function RecapitulatifPage() {
         </dl>
 
         {erreurServeur && (
-          <p className="alerte alerte--erreur" role="alert">
-            {erreurServeur}
-          </p>
+          <div className={`alerte alerte--erreur ${styles.alerte}`} role="alert">
+            <p>{erreurServeur}</p>
+            {creneauPerdu && (
+              <Link to={autresCreneaux} className="bouton bouton--secondaire">
+                Voir les créneaux libres de ce jour
+              </Link>
+            )}
+          </div>
         )}
 
         <form className="formulaire" onSubmit={confirmer} noValidate>
@@ -145,10 +158,10 @@ export default function RecapitulatifPage() {
             )}
           </div>
           <div className={styles.actions}>
-            <button type="submit" className="bouton bouton--primaire" disabled={envoi || !medecin}>
+            <button type="submit" className="bouton bouton--primaire" disabled={envoi || !medecin || creneauPerdu}>
               {envoi ? 'Réservation…' : 'Confirmer le rendez-vous'}
             </button>
-            <Link to={`/medecins/${medecinId}`} className="bouton bouton--contour">
+            <Link to={autresCreneaux} className="bouton bouton--contour">
               Changer de créneau
             </Link>
           </div>
