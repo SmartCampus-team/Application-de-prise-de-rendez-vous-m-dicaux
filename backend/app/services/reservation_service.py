@@ -5,7 +5,8 @@ Contrôles, dans cet ordre :
 - le début correspond à un créneau des horaires du médecin, découpés selon sa durée (RG04) ;
 - RG06 : le patient n'a pas déjà un rendez-vous à ce moment-là, ni un rendez-vous à venir chez ce médecin ;
 - RG05 : le créneau est encore libre.
-Le rendez-vous est créé « À venir », avec son auteur (cree_par) et sa date de création (cree_le) : BNF13.
+Le rendez-vous est créé « À venir », avec son auteur (cree_par) et sa date de création (cree_le), et la
+création est écrite dans le journal d'audit, dans la même transaction (T11, BNF13).
 
 Double réservation simultanée (US11, BNF06) : si deux patients passent les contrôles au même instant, la
 contrainte UNIQUE (medecin_id, date_heure, actif) de la base n'enregistre que le premier. L'erreur
@@ -18,11 +19,12 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Medecin, Patient, RendezVous, Utilisateur
+from app.models import ActionAudit, Medecin, Patient, RendezVous, StatutRendezVous, Utilisateur
 from app.repositories.disponibilites_repository import DisponibilitesRepository
 from app.repositories.rendez_vous_repository import RendezVousRepository
 from app.schemas.rendez_vous import DemandeReservation
 from app.services.creneaux_service import CreneauxService, maintenant_clinique
+from app.services.journal_service import JournalService
 from app.services.textes import date_et_heure, date_longue
 
 MESSAGE_CRENEAU_PRIS = "Ce créneau vient d'être réservé. Choisissez-en un autre."
@@ -46,6 +48,7 @@ class ReservationService:
         self.session = session
         self.creneaux = CreneauxService(DisponibilitesRepository(session), horloge)
         self.rendez_vous = RendezVousRepository(session)
+        self.journal = JournalService(session, horloge)
 
     def reserver(self, auteur: Utilisateur, demande: DemandeReservation) -> RendezVous:
         medecin = self.creneaux.repository.medecin_actif(demande.medecin_id)
@@ -58,9 +61,11 @@ class ReservationService:
             date_heure=demande.debut,
             duree_minutes=medecin.duree_creneau_minutes,
             motif=demande.motif,
+            statut=StatutRendezVous.A_VENIR,
             cree_par_id=auteur.id,
         )
         self.session.add(rendez_vous)
+        self.journal.enregistrer(ActionAudit.CREATION, rendez_vous, auteur)
         self.enregistrer()
         return rendez_vous
 
