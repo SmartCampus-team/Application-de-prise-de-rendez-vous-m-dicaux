@@ -12,7 +12,7 @@ Choisir un jour ouvré au moins un jour après aujourd'hui (les créneaux à moi
 | 3 | Se connecter avec `patient@atlas-sante.test` | Retour sur le **Récapitulatif** du créneau choisi : Dr Salma Benali, Cardiologie, mardi, 09:00 – 09:30 (30 minutes), Clinique Atlas | |
 | 4 | « Confirmer le rendez-vous » sans motif | « Indiquez le motif de la consultation. » sous le champ | |
 | 5 | Coller un texte de plus de 200 caractères | La saisie s'arrête à 200 ; le compteur affiche « 200 / 200 caractères » | |
-| 6 | Motif « Contrôle annuel » → « Confirmer le rendez-vous » (étape 5) | « Votre rendez-vous est réservé : Dr Salma Benali, le mardi … à 09:00. » | |
+| 6 | Motif « Contrôle annuel » → « Confirmer le rendez-vous » (étape 5) | Page « Réservation confirmée » (US12) : Dr Salma Benali, mardi, 09:00 – 09:30, motif, adresse de la clinique | |
 | 7 | Compter les clics de l'accueil à la confirmation | 5 au plus : carte du médecin, jour, créneau, Continuer, Confirmer (le jour est déjà choisi s'il a des créneaux) | |
 
 ## Règles
