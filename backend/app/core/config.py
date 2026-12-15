@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     jwt_cle_secrete: str = "cle-de-developpement-a-remplacer-en-demonstration"
     jwt_duree_minutes: int = 120
 
+    # Coordonnées de la clinique affichées aux patients (US12) : valeurs fictives de démonstration
+    clinique_nom: str = "Clinique Atlas"
+    clinique_adresse: str = "10 avenue des Facultés, Khouribga"
+    clinique_telephone: str = "05 00 00 00 00"
+
     @property
     def liste_cors_origines(self) -> list[str]:
         return [origine.strip() for origine in self.cors_origines.split(",") if origine.strip()]
