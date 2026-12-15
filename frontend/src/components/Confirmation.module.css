@@ -1,0 +1,73 @@
+.carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-5);
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--espace-8) var(--espace-6);
+  text-align: center;
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--rayon-pilule);
+}
+
+.succes {
+  background: var(--success-100);
+  color: var(--success-500);
+}
+
+.info {
+  background: var(--primary-100);
+  color: var(--primary-500);
+}
+
+.resume {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--espace-3) var(--espace-6);
+  width: 100%;
+  margin: 0;
+  padding: var(--espace-5);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-muted);
+  text-align: left;
+}
+
+.resume dt {
+  color: var(--text-secondary);
+}
+
+.resume dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.ancien {
+  color: var(--text-tertiary);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espace-3);
+}
+
+@media (min-width: 768px) {
+  .carte {
+    padding: var(--espace-10);
+  }
+}

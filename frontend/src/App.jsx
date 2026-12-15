@@ -36,11 +36,16 @@ const router = createBrowserRouter([
       },
       {
         path: 'mes-rendez-vous',
-        element: (
-          <RouteProtegee roles={['patient']}>
-            <PageEnConstruction titre="Mes rendez-vous" livraison="Rendez-vous à venir et historique, Sprint 2" />
-          </RouteProtegee>
-        ),
+        element: <RouteProtegee roles={['patient']} />,
+        children: [
+          {
+            index: true,
+            element: (
+              <PageEnConstruction titre="Mes rendez-vous" livraison="Rendez-vous à venir et historique, Sprint 2" />
+            ),
+          },
+          { path: ':id/confirmation', lazy: page(() => import('./pages/ConfirmationPage.jsx')) },
+        ],
       },
       {
         path: 'connexion',
