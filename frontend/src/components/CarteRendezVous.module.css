@@ -1,0 +1,94 @@
+.carte {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: var(--espace-2) var(--espace-3);
+  border-radius: var(--rayon-moyen);
+  background: var(--primary-100);
+  color: var(--primary-700);
+  text-transform: capitalize;
+}
+
+.numero {
+  font-size: var(--h2-taille);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.annule .date,
+.passe .date {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.jour::first-letter {
+  text-transform: uppercase;
+}
+
+.motif {
+  overflow-wrap: anywhere;
+}
+
+.statut {
+  padding: 2px var(--espace-2);
+  border-radius: var(--rayon-pilule);
+  font-size: var(--legende-taille);
+  font-weight: 600;
+}
+
+.a_venir {
+  background: var(--primary-100);
+  color: var(--primary-700);
+}
+
+.termine {
+  background: var(--success-100);
+  color: var(--success-500);
+}
+
+.annule_statut {
+  background: var(--danger-100);
+  color: var(--danger-500);
+}
+
+.absent {
+  background: var(--warning-100);
+  color: var(--warning-500);
+}
+
+.pied {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  padding-top: var(--espace-3);
+  border-top: 1px solid var(--border-default);
+}
+
+.pied p {
+  margin: 0;
+}

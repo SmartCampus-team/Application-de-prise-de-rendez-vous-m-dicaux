@@ -9,3 +9,9 @@ export function reserver({ medecinId, debut, motif }, options) {
 export function lireMonRendezVous(id, options) {
   return api.get(`/moi/rendez-vous/${id}`, options)
 }
+
+/** GET /moi/rendez-vous?periode=a_venir : rendez-vous du patient connecté (US13). `limite` : 1 pour l'accueil. */
+export function listerMesRendezVous(periode, { limite, ...options } = {}) {
+  const parametres = new URLSearchParams({ periode, ...(limite && { limite: String(limite) }) })
+  return api.get(`/moi/rendez-vous?${parametres}`, options)
+}
