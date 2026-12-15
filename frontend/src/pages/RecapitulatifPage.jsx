@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { lireMedecin } from '../api/disponibilites.js'
 import { erreursParChamp } from '../api/erreurs.js'
@@ -15,6 +15,7 @@ const FORME_CRENEAU = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/
 // Adresse : /reserver?medecin=3&debut=2026-12-08T09:00:00 (créneau choisi sur la fiche du médecin).
 export default function RecapitulatifPage() {
   const [parametres] = useSearchParams()
+  const navigate = useNavigate()
   const medecinId = parametres.get('medecin') ?? ''
   const debut = parametres.get('debut') ?? ''
   const creneauValide = /^\d+$/.test(medecinId) && FORME_CRENEAU.test(debut)
@@ -28,7 +29,6 @@ export default function RecapitulatifPage() {
   const [erreurServeur, setErreurServeur] = useState('')
   const [creneauPerdu, setCreneauPerdu] = useState(false)
   const [envoi, setEnvoi] = useState(false)
-  const [reserve, setReserve] = useState(null)
 
   if (!creneauValide) {
     return (
@@ -58,7 +58,8 @@ export default function RecapitulatifPage() {
     setErreurMotif('')
     setEnvoi(true)
     try {
-      setReserve(await reserver({ medecinId, debut, motif: motif.trim() }))
+      const rendezVous = await reserver({ medecinId, debut, motif: motif.trim() })
+      navigate(`/mes-rendez-vous/${rendezVous.id}/confirmation?action=reservation`, { replace: true }) // écran 08 (US12)
     } catch (erreur) {
       const parChamp = erreursParChamp(erreur)
       if (parChamp.motif) {
@@ -72,21 +73,6 @@ export default function RecapitulatifPage() {
     } finally {
       setEnvoi(false)
     }
-  }
-
-  if (reserve) {
-    return (
-      <div className="conteneur">
-        <div className={`carte ${styles.carte}`}>
-          <p className="alerte alerte--succes" role="status">
-            Votre rendez-vous est réservé : {reserve.medecin}, le {dateLongue(reserve.debut)} à {heure(reserve.debut)}.
-          </p>
-          <Link to="/" className="bouton bouton--primaire">
-            Retour à l’accueil
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   return (

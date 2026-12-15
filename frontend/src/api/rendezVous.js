@@ -4,3 +4,8 @@ import { api } from './client.js'
 export function reserver({ medecinId, debut, motif }, options) {
   return api.post('/rendez-vous', { medecin_id: Number(medecinId), debut, motif }, options)
 }
+
+/** GET /moi/rendez-vous/{id} : un rendez-vous du patient connecté (404 s'il est à un autre patient). */
+export function lireMonRendezVous(id, options) {
+  return api.get(`/moi/rendez-vous/${id}`, options)
+}
