@@ -7,6 +7,7 @@ from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 from app.models import RendezVous, StatutRendezVous
 from app.services.creneaux_service import FUSEAU_CLINIQUE
+from app.services.regles import modifiable_en_ligne
 
 LIBELLES_STATUT = {
     StatutRendezVous.A_VENIR: "À venir",
@@ -56,9 +57,10 @@ class RendezVousLu(BaseModel):
     motif: str
     statut: StatutRendezVous
     statut_libelle: str
+    modifiable: bool = Field(description="RG08 : modification et annulation en ligne possibles (plus de 3 heures avant)")
 
     @classmethod
-    def depuis(cls, rendez_vous: RendezVous) -> "RendezVousLu":
+    def depuis(cls, rendez_vous: RendezVous, maintenant: datetime) -> "RendezVousLu":
         compte = rendez_vous.medecin.utilisateur
         return cls(
             id=rendez_vous.id,
@@ -71,4 +73,5 @@ class RendezVousLu(BaseModel):
             motif=rendez_vous.motif,
             statut=rendez_vous.statut,
             statut_libelle=LIBELLES_STATUT[rendez_vous.statut],
+            modifiable=modifiable_en_ligne(rendez_vous, maintenant),
         )

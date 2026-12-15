@@ -37,4 +37,4 @@ def reserver(
         rendez_vous = service.reserver(patient, demande)
     except ReservationRefusee as refus:
         raise HTTPException(refus.statut, refus.message) from None
-    return RendezVousLu.depuis(rendez_vous)
+    return RendezVousLu.depuis(rendez_vous, service.creneaux.horloge())
