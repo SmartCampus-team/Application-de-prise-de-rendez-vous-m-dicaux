@@ -8,7 +8,8 @@ from tests.utilitaires import creer_medecin, creer_rendez_vous, creer_specialite
 SEMAINE = [(jour, time(9), time(12)) for jour in range(5)]
 
 
-def test_le_patient_relit_son_rendez_vous(client, session):
+def test_le_patient_relit_son_rendez_vous(client, session, figer_maintenant):
+    figer_maintenant(datetime(2026, 12, 7, 8, 0))
     cardiologie = creer_specialite(session, "Cardiologie")
     medecin = creer_medecin(session, "Salma", "Benali", specialites=[cardiologie], horaires=SEMAINE)
     patient = creer_utilisateur(session)
@@ -28,6 +29,7 @@ def test_le_patient_relit_son_rendez_vous(client, session):
         "motif": "Contrôle annuel",
         "statut": "a_venir",
         "statut_libelle": "À venir",
+        "modifiable": True,  # plus de 3 heures avant le rendez-vous (RG08, US13)
     }
 
 
