@@ -1,9 +1,12 @@
-import { Link, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { lireClinique } from '../api/clinique.js'
-import { listerMesRendezVous } from '../api/rendezVous.js'
+import { annulerRendezVous, listerMesRendezVous } from '../api/rendezVous.js'
 import CarteRendezVous from '../components/CarteRendezVous.jsx'
+import FenetreConfirmation from '../components/FenetreConfirmation.jsx'
 import { useChargement } from '../hooks/useChargement.js'
+import { dateLongue, heure } from '../outils/dates.js'
 import styles from './MesRendezVousPage.module.css'
 
 const ONGLETS = [
@@ -17,6 +20,30 @@ export default function MesRendezVousPage() {
   const onglet = ONGLETS.find((o) => o.cle === parametres.get('onglet')) ?? ONGLETS[0]
   const liste = useChargement((signal) => listerMesRendezVous(onglet.cle, { signal }), [onglet.cle])
   const clinique = useChargement((signal) => lireClinique({ signal }), [])
+  const navigate = useNavigate()
+  const [aAnnuler, setAAnnuler] = useState(null)
+  const [envoi, setEnvoi] = useState(false)
+  const [erreurAnnulation, setErreurAnnulation] = useState('')
+
+  // US15 : fenêtre de confirmation, puis page « Rendez-vous annulé » (RG13)
+  async function confirmerAnnulation() {
+    setEnvoi(true)
+    setErreurAnnulation('')
+    try {
+      await annulerRendezVous(aAnnuler.id)
+      navigate(`/mes-rendez-vous/${aAnnuler.id}/confirmation?action=annulation`)
+    } catch (erreur) {
+      setErreurAnnulation(erreur.message)
+      liste.recharger() // la carte reflète l'état réel, par exemple le message des 3 heures (RG08)
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
+  function fermerFenetre() {
+    setAAnnuler(null)
+    setErreurAnnulation('')
+  }
 
   return (
     <div className="conteneur">
@@ -60,13 +87,44 @@ export default function MesRendezVousPage() {
             <ul className={styles.liste}>
               {liste.donnees.map((rendezVous) => (
                 <li key={rendezVous.id}>
-                  <CarteRendezVous rendezVous={rendezVous} telephone={clinique.donnees?.telephone} />
+                  <CarteRendezVous
+                    rendezVous={rendezVous}
+                    telephone={clinique.donnees?.telephone}
+                    actions={
+                      <button
+                        type="button"
+                        className="bouton bouton--contour-danger"
+                        onClick={() => setAAnnuler(rendezVous)}
+                      >
+                        Annuler
+                      </button>
+                    }
+                  />
                 </li>
               ))}
             </ul>
           )}
         </div>
       </section>
+
+      {aAnnuler && (
+        <FenetreConfirmation
+          titre="Annuler ce rendez-vous ?"
+          libelleConfirmer="Oui, annuler le rendez-vous"
+          libelleFermer="Garder le rendez-vous"
+          onConfirmer={erreurAnnulation ? undefined : confirmerAnnulation}
+          onFermer={fermerFenetre}
+          enCours={envoi}
+          erreur={erreurAnnulation}
+        >
+          <p>
+            <strong>{aAnnuler.medecin}</strong>, le {dateLongue(aAnnuler.debut)} à {heure(aAnnuler.debut)}
+          </p>
+          <p className="texte-secondaire">
+            Le créneau sera aussitôt libéré pour un autre patient. Le rendez-vous restera visible dans votre historique.
+          </p>
+        </FenetreConfirmation>
+      )}
     </div>
   )
 }

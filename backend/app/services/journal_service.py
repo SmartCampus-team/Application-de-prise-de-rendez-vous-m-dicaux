@@ -43,3 +43,7 @@ class JournalService:
         )
         self.session.add(entree)
         return entree
+
+    def annulation(self, rendez_vous: RendezVous, auteur: Utilisateur, avant: dict) -> JournalAudit:
+        """US15 : l'annulation, avec l'état du rendez-vous juste avant (ancienne valeur)."""
+        return self.enregistrer(ActionAudit.ANNULATION, rendez_vous, auteur, ancienne=avant)
