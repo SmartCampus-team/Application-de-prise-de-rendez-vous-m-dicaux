@@ -45,3 +45,31 @@ def test_reinitialiser_puis_recharger(session):
     charger_donnees(session)
     session.commit()
     assert session.query(Medecin).count() == 8
+
+
+def test_rendez_vous_de_sara_pour_la_recette_de_l_historique(session):
+    """US14 : un rendez-vous par statut dans le passé, un passé encore « À venir » (RG11), un dans moins de 3 h."""
+    from datetime import timedelta
+
+    from app.models import JournalAudit, RendezVous, StatutRendezVous
+    from app.services.creneaux_service import maintenant_clinique
+    from app.services.regles import modifiable_en_ligne
+
+    charger_donnees(session)
+    session.commit()
+
+    sara = session.scalar(select(Utilisateur).where(Utilisateur.email == "patient@atlas-sante.test"))
+    rendez_vous = sorted(session.scalars(select(RendezVous)), key=lambda r: r.date_heure)
+    assert {r.patient_id for r in rendez_vous} == {sara.patient.id}
+    assert [r.statut for r in rendez_vous] == [
+        StatutRendezVous.TERMINE,
+        StatutRendezVous.ABSENT,
+        StatutRendezVous.ANNULE,
+        StatutRendezVous.A_VENIR,
+        StatutRendezVous.A_VENIR,
+    ]
+    maintenant = maintenant_clinique()
+    proche = rendez_vous[-1]
+    assert timedelta(hours=1, minutes=59) <= proche.date_heure - maintenant <= timedelta(hours=2, minutes=15)
+    assert not modifiable_en_ligne(proche, maintenant)  # RG08
+    assert session.query(JournalAudit).count() == 6  # 5 créations et 1 annulation
