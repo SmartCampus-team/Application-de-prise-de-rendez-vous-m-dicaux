@@ -18,6 +18,7 @@ router = APIRouter(prefix="/moi/rendez-vous", tags=[TAG["name"]])
 
 class Periode(StrEnum):
     A_VENIR = "a_venir"
+    HISTORIQUE = "historique"
 
 
 def get_mes_rendez_vous_service(session: Session = Depends(get_db), horloge=Depends(get_horloge)) -> MesRendezVousService:
@@ -27,16 +28,19 @@ def get_mes_rendez_vous_service(session: Session = Depends(get_db), horloge=Depe
 @router.get(
     "",
     response_model=list[RendezVousLu],
-    summary="Mes rendez-vous à venir, du plus proche au plus lointain (BF11, RG08)",
+    summary="Mes rendez-vous à venir ou mon historique (BF11, RG08, RG11)",
 )
 def lister_mes_rendez_vous(
-    periode: Periode = Query(Periode.A_VENIR, description="a_venir : onglet « À venir » (écran 09)"),
+    periode: Periode = Query(
+        Periode.A_VENIR, description="a_venir : onglet « À venir » (écran 09) ; historique : onglet « Historique » (écran 10)"
+    ),
     limite: int | None = Query(None, ge=1, le=100, description="1 pour l'encart « prochain rendez-vous » de l'accueil"),
     patient: Utilisateur = Depends(exiger_role(CodeRole.PATIENT)),
     service: MesRendezVousService = Depends(get_mes_rendez_vous_service),
 ) -> list[RendezVousLu]:
     maintenant = service.horloge()
-    return [RendezVousLu.depuis(r, maintenant) for r in service.a_venir(patient.patient.id, limite)]
+    lire = service.historique if periode == Periode.HISTORIQUE else service.a_venir
+    return [RendezVousLu.depuis(r, maintenant) for r in lire(patient.patient.id, limite)]
 
 
 @router.get(

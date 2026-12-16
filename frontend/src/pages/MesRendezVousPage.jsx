@@ -6,9 +6,12 @@ import CarteRendezVous from '../components/CarteRendezVous.jsx'
 import { useChargement } from '../hooks/useChargement.js'
 import styles from './MesRendezVousPage.module.css'
 
-const ONGLETS = [{ cle: 'a_venir', libelle: 'À venir', vide: 'Vous n’avez aucun rendez-vous à venir.' }]
+const ONGLETS = [
+  { cle: 'a_venir', libelle: 'À venir', vide: 'Vous n’avez aucun rendez-vous à venir.' },
+  { cle: 'historique', libelle: 'Historique', vide: 'Aucun rendez-vous passé ou annulé pour l’instant.' },
+]
 
-// Écran 09 « Mes rendez-vous », version site web (US13). L'onglet est gardé dans l'adresse (?onglet=…).
+// Écrans 09 « À venir » (US13) et 10 « Historique » (US14), version site web. L'onglet est gardé dans l'adresse.
 export default function MesRendezVousPage() {
   const [parametres, setParametres] = useSearchParams()
   const onglet = ONGLETS.find((o) => o.cle === parametres.get('onglet')) ?? ONGLETS[0]
