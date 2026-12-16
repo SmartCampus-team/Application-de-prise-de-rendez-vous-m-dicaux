@@ -15,3 +15,8 @@ export function listerMesRendezVous(periode, { limite, ...options } = {}) {
   const parametres = new URLSearchParams({ periode, ...(limite && { limite: String(limite) }) })
   return api.get(`/moi/rendez-vous?${parametres}`, options)
 }
+
+/** PATCH /rendez-vous/{id}/annulation : annule un rendez-vous du patient (US15, RG08). */
+export function annulerRendezVous(id, options) {
+  return api.patch(`/rendez-vous/${id}/annulation`, undefined, options)
+}
