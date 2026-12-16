@@ -6,6 +6,7 @@ from app.core.dependances import exiger_role
 from app.core.horloge import get_horloge
 from app.models import CodeRole, Utilisateur
 from app.schemas.rendez_vous import DemandeReservation, RendezVousLu
+from app.services.annulation_service import AnnulationService
 from app.services.reservation_service import ReservationRefusee, ReservationService
 
 TAG = {"name": "rendez-vous", "description": "Réservation, modification et annulation d'un rendez-vous (patient)"}
@@ -38,3 +39,28 @@ def reserver(
     except ReservationRefusee as refus:
         raise HTTPException(refus.statut, refus.message) from None
     return RendezVousLu.depuis(rendez_vous, service.creneaux.horloge())
+
+
+def get_annulation_service(session: Session = Depends(get_db), horloge=Depends(get_horloge)) -> AnnulationService:
+    return AnnulationService(session, horloge)
+
+
+@router.patch(
+    "/rendez-vous/{rendez_vous_id}/annulation",
+    response_model=RendezVousLu,
+    summary="Annuler un de mes rendez-vous (BF10, RG08, RG09, RG12)",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "Rendez-vous inconnu ou d'un autre patient"},
+        status.HTTP_409_CONFLICT: {"description": "Déjà annulé, passé, ou à moins de 3 heures (RG08)"},
+    },
+)
+def annuler(
+    rendez_vous_id: int,
+    patient: Utilisateur = Depends(exiger_role(CodeRole.PATIENT)),
+    service: AnnulationService = Depends(get_annulation_service),
+) -> RendezVousLu:
+    try:
+        rendez_vous = service.annuler(rendez_vous_id, patient)
+    except ReservationRefusee as refus:
+        raise HTTPException(refus.statut, refus.message) from None
+    return RendezVousLu.depuis(rendez_vous, service.horloge())
