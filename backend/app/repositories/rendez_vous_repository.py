@@ -33,3 +33,12 @@ class RendezVousRepository:
             .order_by(RendezVous.date_heure)
         )
         return [r for r in self.session.scalars(requete) if r.date_heure + timedelta(minutes=r.duree_minutes) > maintenant]
+
+    def historique_du_patient(self, patient_id: int) -> list[RendezVous]:
+        """Terminés, annulés et absents, du plus récent au plus ancien (écran 10, US14)."""
+        requete = (
+            select(RendezVous)
+            .where(RendezVous.patient_id == patient_id, RendezVous.statut != StatutRendezVous.A_VENIR)
+            .order_by(RendezVous.date_heure.desc())
+        )
+        return list(self.session.scalars(requete))
