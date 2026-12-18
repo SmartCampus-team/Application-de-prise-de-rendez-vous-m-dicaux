@@ -40,6 +40,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, lazy: page(() => import('./pages/MesRendezVousPage.jsx')) },
           { path: ':id/confirmation', lazy: page(() => import('./pages/ConfirmationPage.jsx')) },
+          { path: ':id/modifier', lazy: page(() => import('./pages/ModifierRendezVousPage.jsx')) },
         ],
       },
       {

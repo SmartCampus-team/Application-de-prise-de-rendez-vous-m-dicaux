@@ -91,13 +91,18 @@ export default function MesRendezVousPage() {
                     rendezVous={rendezVous}
                     telephone={clinique.donnees?.telephone}
                     actions={
-                      <button
-                        type="button"
-                        className="bouton bouton--contour-danger"
-                        onClick={() => setAAnnuler(rendezVous)}
-                      >
-                        Annuler
-                      </button>
+                      <>
+                        <Link to={`${rendezVous.id}/modifier`} className="bouton bouton--secondaire">
+                          Modifier
+                        </Link>
+                        <button
+                          type="button"
+                          className="bouton bouton--contour-danger"
+                          onClick={() => setAAnnuler(rendezVous)}
+                        >
+                          Annuler
+                        </button>
+                      </>
                     }
                   />
                 </li>
