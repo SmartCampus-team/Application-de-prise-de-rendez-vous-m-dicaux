@@ -1,17 +1,13 @@
-from typing import Annotated
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
-from pydantic import BaseModel, Field, StringConstraints, ValidationInfo, field_validator
-
-from app.schemas.commun import AdresseEmail, Telephone
-
-Texte = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+from app.schemas.commun import AdresseEmail, NomPersonne, Telephone
 
 
 class DemandeInscription(BaseModel):
     """Formulaire « Créer un compte » (écran 03)."""
 
-    prenom: Texte
-    nom: Texte
+    prenom: NomPersonne
+    nom: NomPersonne
     email: AdresseEmail
     telephone: Telephone
     mot_de_passe: str = Field(min_length=8, max_length=72, description="8 caractères minimum")

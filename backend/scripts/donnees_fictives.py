@@ -3,7 +3,8 @@
 Ticket : SC-18 · Modéliser la base de données.
 
 Contenu : 4 rôles, 6 spécialités, 8 médecins avec leurs horaires, 3 patients de test,
-1 secrétaire et 1 administrateur, soit au moins un compte par rôle.
+1 secrétaire et 1 administrateur, soit au moins un compte par rôle ; 5 rendez-vous de Sara Bennani
+(patient@atlas-sante.test) pour la recette de l'historique et de la règle des 3 heures (US14).
 Toutes les données sont inventées ; les adresses en .test n'existent pas.
 
 Usage, depuis le dossier backend/ et après « alembic upgrade head » :
@@ -12,7 +13,7 @@ Usage, depuis le dossier backend/ et après « alembic upgrade head » :
 """
 
 import argparse
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -20,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
 from app.core.security import hacher_mot_de_passe
 from app.models import (
+    ActionAudit,
     CodeRole,
     Horaire,
     Indisponibilite,
@@ -29,9 +31,12 @@ from app.models import (
     RendezVous,
     Role,
     Specialite,
+    StatutRendezVous,
     Utilisateur,
     medecin_specialite,
 )
+from app.services.creneaux_service import maintenant_clinique
+from app.services.journal_service import instantane
 
 MOT_DE_PASSE_DE_TEST = "AtlasSante2026!"
 
@@ -127,12 +132,34 @@ PATIENTS = [
     ("Sara", "Bennani", "patient@atlas-sante.test", "0600000001"),
     ("Hamza", "Idrissi", "hamza.idrissi@atlas-sante.test", "0600000002"),
     ("Imane", "Kettani", "imane.kettani@atlas-sante.test", "0600000003"),
+    ("Nora", "Fassi", "nora.fassi@atlas-sante.test", "0600000004"),
+    ("Rachid", "Bennis", "rachid.bennis@atlas-sante.test", "0600000005"),
 ]
 
 PERSONNEL = [
     (CodeRole.SECRETAIRE, "Khadija", "Naciri", "secretaire@atlas-sante.test"),
     (CodeRole.ADMIN, "Administrateur", "Atlas", "admin@atlas-sante.test"),
 ]
+
+
+# US14 : rendez-vous de Sara Bennani, datés à partir de l'heure du chargement (ramenés à un jour ouvré), chez des
+# médecins que les autres fiches de recette n'utilisent pas. (jours depuis aujourd'hui, heure, médecin, motif, statut)
+RENDEZ_VOUS_DE_SARA = [
+    (-45, time(10, 0), ("Leila", "Chraibi"), "Contrôle de la vue", StatutRendezVous.TERMINE),
+    (-20, time(15, 0), ("Youssef", "El Amrani"), "Grain de beauté à examiner", StatutRendezVous.ABSENT),
+    (-10, time(9, 30), ("Hind", "Lahlou"), "Renouvellement d'ordonnance", StatutRendezVous.ANNULE),
+    (-1, time(11, 0), ("Karim", "Alaoui"), "Fièvre depuis trois jours", StatutRendezVous.A_VENIR),  # RG11 le clôt
+]
+DANS_MOINS_DE_3_HEURES = (("Leila", "Chraibi"), "Suivi après la consultation")  # RG08 : plus modifiable en ligne
+
+# US18 : agenda de Dr Salma Benali (compte médecin de test). L'après-midi seulement, et jamais un mardi, pour laisser
+# intactes les fiches de recette des sprints 1 et 2 (US09 : « un mardi, 12 créneaux » ; réservations à 09:00).
+# (jour de la semaine visé, heure, patient, motif, statut) : le prochain jour de ce nom après aujourd'hui.
+AGENDA_DE_BENALI = [
+    (2, time(15, 0), "nora.fassi@atlas-sante.test", "Palpitations depuis une semaine", StatutRendezVous.A_VENIR),
+    (3, time(16, 0), "rachid.bennis@atlas-sante.test", "Contrôle de la tension artérielle", StatutRendezVous.A_VENIR),
+]
+DEJA_VU_PAR_BENALI = (time(14, 0), "rachid.bennis@atlas-sante.test", "Essoufflement à l'effort")  # dernier jour ouvré
 
 
 def adresse_medecin(prenom: str, nom: str) -> str:
@@ -206,13 +233,101 @@ def charger_donnees(session: Session) -> dict[str, int]:
         session.add(Utilisateur(email=email, mot_de_passe_hash=empreinte, prenom=prenom, nom=nom, role=roles[code]))
 
     session.flush()
+    rendez_vous = charger_rendez_vous_de_sara(session) + charger_agenda_de_benali(session)
     return {
         "rôles": len(ROLES),
         "spécialités": len(SPECIALITES),
         "médecins": len(MEDECINS),
         "patients": len(PATIENTS),
         "personnel": len(PERSONNEL),
+        "rendez-vous": rendez_vous,
     }
+
+
+def jour_ouvre_avant(jour: date) -> date:
+    """Le jour même s'il tombe du lundi au vendredi, sinon le vendredi précédent."""
+    while jour.weekday() > 4:
+        jour -= timedelta(days=1)
+    return jour
+
+
+def charger_rendez_vous_de_sara(session: Session) -> int:
+    """Rendez-vous passés (terminé, absent, annulé, passé encore « À venir ») et un dans moins de 3 heures,
+    chacun avec sa création dans le journal d'audit (T11)."""
+    sara = session.scalar(select(Utilisateur).where(Utilisateur.email == "patient@atlas-sante.test"))
+    medecins = {(m.utilisateur.prenom, m.utilisateur.nom): m for m in session.scalars(select(Medecin))}
+    maintenant = maintenant_clinique()
+    quart_d_heure = (maintenant + timedelta(hours=2)).replace(second=0)
+    bientot = quart_d_heure + timedelta(minutes=-quart_d_heure.minute % 15)
+    lignes = [
+        (datetime.combine(jour_ouvre_avant(maintenant.date() + timedelta(days=jours)), heure), medecin, motif, statut)
+        for jours, heure, medecin, motif, statut in RENDEZ_VOUS_DE_SARA
+    ] + [(bientot, *DANS_MOINS_DE_3_HEURES, StatutRendezVous.A_VENIR)]
+
+    for debut, nom_medecin, motif, statut in lignes:
+        enregistrer_rendez_vous(session, sara, medecins[nom_medecin], debut, motif, statut, maintenant)
+    return len(lignes)
+
+
+def enregistrer_rendez_vous(session, patient, medecin, debut, motif, statut, maintenant) -> RendezVous:
+    """Un rendez-vous réservé en ligne par le patient, avec sa création (et son annulation) dans le journal (T11)."""
+    rendez_vous = RendezVous(
+        patient_id=patient.patient.id,
+        medecin_id=medecin.id,
+        date_heure=debut,
+        duree_minutes=medecin.duree_creneau_minutes,
+        motif=motif,
+        statut=StatutRendezVous.A_VENIR,
+        cree_par_id=patient.id,
+    )
+    session.add(rendez_vous)
+    session.flush()
+    reserve_le = min(debut - timedelta(days=7), maintenant - timedelta(days=2))
+    session.add(
+        JournalAudit(
+            action=ActionAudit.CREATION,
+            rendez_vous=rendez_vous,
+            auteur_id=patient.id,
+            date_heure=reserve_le,
+            nouvelle_valeur=instantane(rendez_vous),
+        )
+    )
+    if statut == StatutRendezVous.ANNULE:
+        avant = instantane(rendez_vous)
+        rendez_vous.statut = statut
+        session.add(
+            JournalAudit(
+                action=ActionAudit.ANNULATION,
+                rendez_vous=rendez_vous,
+                auteur_id=patient.id,
+                date_heure=debut - timedelta(days=2),
+                ancienne_valeur=avant,
+                nouvelle_valeur=instantane(rendez_vous),
+            )
+        )
+    elif statut != StatutRendezVous.A_VENIR:
+        rendez_vous.statut = statut
+    session.flush()
+    return rendez_vous
+
+
+def prochain_jour(apres: date, jour_semaine: int) -> date:
+    """Le prochain jour de la semaine donné (0 = lundi), strictement après `apres` : de 1 à 7 jours plus tard."""
+    return apres + timedelta(days=(jour_semaine - apres.weekday() - 1) % 7 + 1)
+
+
+def charger_agenda_de_benali(session: Session) -> int:
+    """US18 : deux rendez-vous à venir et un rendez-vous terminé dans l'agenda de Dr Salma Benali."""
+    benali = session.scalar(select(Utilisateur).where(Utilisateur.email == adresse_medecin("Salma", "Benali"))).medecin
+    patients = {u.email: u for u in session.scalars(select(Utilisateur).where(Utilisateur.patient.has()))}
+    maintenant = maintenant_clinique()
+    heure, email, motif = DEJA_VU_PAR_BENALI
+    hier = datetime.combine(jour_ouvre_avant(maintenant.date() - timedelta(days=1)), heure)
+    enregistrer_rendez_vous(session, patients[email], benali, hier, motif, StatutRendezVous.TERMINE, maintenant)
+    for jour_semaine, heure, email, motif, statut in AGENDA_DE_BENALI:
+        debut = datetime.combine(prochain_jour(maintenant.date(), jour_semaine), heure)
+        enregistrer_rendez_vous(session, patients[email], benali, debut, motif, statut, maintenant)
+    return len(AGENDA_DE_BENALI) + 1
 
 
 def main() -> None:
@@ -231,8 +346,8 @@ def main() -> None:
 
     print("Données fictives chargées :", ", ".join(f"{n} {nom}" for nom, n in compteurs.items()))
     print(f"Mot de passe de tous les comptes de test : {MOT_DE_PASSE_DE_TEST}")
-    print("  patient    : patient@atlas-sante.test")
-    print(f"  médecin    : {adresse_medecin('Salma', 'Benali')}")
+    print("  patient    : patient@atlas-sante.test (5 rendez-vous : historique et règle des 3 heures)")
+    print(f"  médecin    : {adresse_medecin('Salma', 'Benali')} (agenda : 2 rendez-vous à venir, 1 terminé)")
     print("  secrétaire : secretaire@atlas-sante.test")
     print("  admin      : admin@atlas-sante.test")
 

@@ -48,3 +48,10 @@ export function dateLongue(iso) {
 export function heure(isoDateHeure) {
   return isoDateHeure.slice(11, 16)
 }
+
+/** « 2026-12-08T09:00:00 » + 30 → « 09:30 » */
+export function heureFin(isoDateHeure, minutes) {
+  const [heures, mins] = heure(isoDateHeure).split(':').map(Number)
+  const total = heures * 60 + mins + minutes
+  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
