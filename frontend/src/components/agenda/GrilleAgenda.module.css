@@ -44,6 +44,10 @@ button.miseEnAvant:hover {
   background: var(--primary-700);
 }
 
+.cellule {
+  min-width: 0; /* le texte long d'une case reste dans sa colonne */
+}
+
 .heure {
   padding-top: var(--espace-2);
   color: var(--text-secondary);
