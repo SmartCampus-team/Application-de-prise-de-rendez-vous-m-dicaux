@@ -33,3 +33,17 @@ def _valider_telephone(valeur: str) -> str:
 
 # Numéro marocain (fixe 05, mobile 06 ou 07), enregistré sous la forme 0612345678.
 Telephone = Annotated[str, AfterValidator(_valider_telephone)]
+
+# Lettres de toutes les langues, séparées par une espace, une apostrophe ou un tiret (« El Amrani », « Aït-Ouarrime »).
+_NOM_PERSONNE = re.compile(r"^[^\W\d_]+(?:[ '’-][^\W\d_]+)*$")
+
+
+def _valider_nom(valeur: str) -> str:
+    valeur = " ".join(valeur.split())
+    if not 1 <= len(valeur) <= 100 or not _NOM_PERSONNE.match(valeur):
+        raise ValueError("Lettres, espaces, apostrophes et tirets uniquement.")
+    return valeur
+
+
+# T10 (BNF03) : un nom ne contient ni chiffre ni signe comme < > " ; ou =, refusés dès l'entrée dans l'API.
+NomPersonne = Annotated[str, AfterValidator(_valider_nom)]

@@ -1,0 +1,1 @@
+import{o as e}from"./index-CgfZhbxp.js";function t(t){return e.get(`/clinique`,t)}export{t};

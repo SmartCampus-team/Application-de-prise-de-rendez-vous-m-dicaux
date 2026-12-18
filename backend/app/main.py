@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import routers
 from app.core.config import Settings, settings
+from app.core.securite import EntetesDeSecurite
 
 DESCRIPTION = """
 API REST du site **Atlas Santé** : prise de rendez-vous médicaux en ligne pour la Clinique Atlas.
@@ -44,6 +45,8 @@ def creer_application(configuration: Settings = settings) -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    # Ajouté après CORS, donc appliqué à toutes les réponses, y compris les réponses CORS (T10)
+    application.add_middleware(EntetesDeSecurite, https=configuration.environnement == "demo")
     for module in modules:
         application.include_router(module.router)
     return application

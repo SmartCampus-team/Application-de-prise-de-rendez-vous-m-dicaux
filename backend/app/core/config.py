@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DOSSIER_BACKEND = Path(__file__).resolve().parents[2]
@@ -35,6 +36,18 @@ class Settings(BaseSettings):
     clinique_nom: str = "Clinique Atlas"
     clinique_adresse: str = "10 avenue des Facultés, Khouribga"
     clinique_telephone: str = "05 00 00 00 00"
+
+    @field_validator("cors_origines")
+    @classmethod
+    def verifier_cors_origines(cls, valeur: str) -> str:
+        """T10 : CORS limité aux adresses exactes du site ; « * » (n'importe quel site) est refusé."""
+        for origine in (o.strip() for o in valeur.split(",") if o.strip()):
+            if "*" in origine or not origine.startswith(("http://", "https://")) or origine.endswith("/"):
+                raise ValueError(
+                    f"CORS_ORIGINES : « {origine} » n'est pas une adresse de site exacte "
+                    "(exemple : http://localhost:5173, sans / final et sans *)."
+                )
+        return valeur
 
     @property
     def liste_cors_origines(self) -> list[str]:
