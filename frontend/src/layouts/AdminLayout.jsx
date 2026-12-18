@@ -6,6 +6,7 @@ import styles from './AdminLayout.module.css'
 const RUBRIQUES = [
   { vers: '/admin/specialites', libelle: 'Spécialités' },
   { vers: '/admin/medecins', libelle: 'Médecins' },
+  { vers: '/admin/comptes', libelle: 'Comptes' },
 ]
 
 export default function AdminLayout() {
