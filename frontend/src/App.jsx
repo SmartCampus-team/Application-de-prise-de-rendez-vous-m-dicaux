@@ -4,7 +4,6 @@ import RouteProtegee from './components/RouteProtegee.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
 import AccueilPage from './pages/AccueilPage.jsx'
 import PageChargement from './pages/PageChargement.jsx'
-import PageEnConstruction from './pages/PageEnConstruction.jsx'
 import PageErreur from './pages/PageErreur.jsx'
 import PageIntrouvable from './pages/PageIntrouvable.jsx'
 
@@ -57,15 +56,8 @@ const router = createBrowserRouter([
       },
       {
         path: 'espace-medecin',
-        element: (
-          <RouteProtegee roles={['medecin']}>
-            <PageEnConstruction
-              titre="Espace médecin"
-              livraison="Agenda du médecin, Sprint 3"
-              action={{ vers: '/horaires', libelle: 'Gérer mes horaires' }}
-            />
-          </RouteProtegee>
-        ),
+        element: <RouteProtegee roles={['medecin']} />,
+        children: [{ index: true, lazy: page(() => import('./pages/medecin/AgendaPage.jsx')) }],
       },
       {
         path: 'espace-secretariat',
