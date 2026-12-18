@@ -33,6 +33,11 @@ export function enregistrerSession(reponseConnexion) {
   return session
 }
 
+/** Remplace la personne gardée dans la session (rôle changé par l'administrateur, US27). */
+export function mettreAJourUtilisateur(session, utilisateur) {
+  return enregistrerSession({ access_token: session.jeton, expire_le: session.expireLe, utilisateur })
+}
+
 export function effacerSession() {
   try {
     localStorage.removeItem(CLE)
