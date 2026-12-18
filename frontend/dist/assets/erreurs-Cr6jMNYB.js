@@ -1,0 +1,1 @@
+import{a as e}from"./index-CzUXPNRK.js";function t(t){if(!(t instanceof e)||t.statut!==422||!Array.isArray(t.details?.detail))return{};let n={};for(let{loc:e,msg:r}of t.details.detail){let t=e?.[e.length-1];t&&!n[t]&&(n[t]=String(r).replace(/^Value error, /,``))}return n}export{t};

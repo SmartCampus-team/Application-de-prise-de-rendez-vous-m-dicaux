@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, Field
 
 from app.models import RendezVous, StatutRendezVous
 from app.services.creneaux_service import FUSEAU_CLINIQUE
@@ -30,20 +30,28 @@ def _valider_motif(valeur: str) -> str:
 Motif = Annotated[str, AfterValidator(_valider_motif)]
 
 
+def _vers_heure_de_la_clinique(debut: datetime) -> datetime:
+    """Une heure avec fuseau est ramenée à l'heure de la clinique, comme les créneaux renvoyés par l'API."""
+    if debut.tzinfo is not None:
+        debut = debut.astimezone(FUSEAU_CLINIQUE).replace(tzinfo=None)
+    return debut
+
+
+HeureClinique = Annotated[datetime, AfterValidator(_vers_heure_de_la_clinique)]
+
+
 class DemandeReservation(BaseModel):
     """Écran 07 « Récapitulatif » : le créneau choisi et le motif."""
 
     medecin_id: int = Field(gt=0)
-    debut: datetime = Field(description="Début du créneau, heure de la clinique, par exemple 2026-12-15T09:00:00")
+    debut: HeureClinique = Field(description="Début du créneau, heure de la clinique, par exemple 2026-12-15T09:00:00")
     motif: Motif = Field(description="Obligatoire, 200 caractères au maximum")
 
-    @field_validator("debut")
-    @classmethod
-    def heure_de_la_clinique(cls, debut: datetime) -> datetime:
-        """Une heure avec fuseau est ramenée à l'heure de la clinique, comme les créneaux renvoyés par l'API."""
-        if debut.tzinfo is not None:
-            debut = debut.astimezone(FUSEAU_CLINIQUE).replace(tzinfo=None)
-        return debut
+
+class DemandeNouveauCreneau(BaseModel):
+    """US16 : nouveau créneau chez le même médecin."""
+
+    debut: HeureClinique = Field(description="Début du nouveau créneau, heure de la clinique")
 
 
 class RendezVousLu(BaseModel):

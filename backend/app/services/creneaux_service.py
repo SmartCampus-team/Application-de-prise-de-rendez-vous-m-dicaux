@@ -54,9 +54,11 @@ class CreneauxService:
         maintenant = self.horloge()
         return maintenant + DELAI_MINIMUM, ajouter_mois(maintenant, HORIZON_MOIS)
 
-    def creneaux_du_jour(self, medecin: Medecin, jour: date) -> list[Creneau]:
+    def creneaux_du_jour(self, medecin: Medecin, jour: date, ignorer_rendez_vous_id: int | None = None) -> list[Creneau]:
         debut_jour = datetime.combine(jour, time.min)
-        occupees = self.repository.periodes_occupees(medecin.id, debut_jour, debut_jour + timedelta(days=1))
+        occupees = self.repository.periodes_occupees(
+            medecin.id, debut_jour, debut_jour + timedelta(days=1), ignorer_rendez_vous_id
+        )
         return self._creneaux_libres(medecin, jour, occupees)
 
     def creneaux_prevus(self, medecin: Medecin, jour: date) -> list[Creneau]:

@@ -47,3 +47,7 @@ class JournalService:
     def annulation(self, rendez_vous: RendezVous, auteur: Utilisateur, avant: dict) -> JournalAudit:
         """US15 : l'annulation, avec l'état du rendez-vous juste avant (ancienne valeur)."""
         return self.enregistrer(ActionAudit.ANNULATION, rendez_vous, auteur, ancienne=avant)
+
+    def modification(self, rendez_vous: RendezVous, auteur: Utilisateur, avant: dict) -> JournalAudit:
+        """US16 : le déplacement, avec l'ancien créneau (ancienne valeur) et le nouveau (nouvelle valeur)."""
+        return self.enregistrer(ActionAudit.MODIFICATION, rendez_vous, auteur, ancienne=avant)

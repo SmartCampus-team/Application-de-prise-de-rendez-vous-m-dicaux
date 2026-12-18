@@ -20,3 +20,8 @@ export function listerMesRendezVous(periode, { limite, ...options } = {}) {
 export function annulerRendezVous(id, options) {
   return api.patch(`/rendez-vous/${id}/annulation`, undefined, options)
 }
+
+/** PATCH /rendez-vous/{id}/creneau : déplace un rendez-vous sur un autre créneau du même médecin (US16). */
+export function deplacerRendezVous(id, debut, options) {
+  return api.patch(`/rendez-vous/${id}/creneau`, { debut }, options)
+}

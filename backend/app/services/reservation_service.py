@@ -77,8 +77,13 @@ class ReservationService:
             self.session.rollback()
             raise ReservationRefusee(409, MESSAGE_CRENEAU_PRIS) from None
 
-    def verifier_creneau(self, medecin: Medecin, debut: datetime, patient: Patient) -> None:
-        """Lève ReservationRefusee si le patient ne peut pas prendre ce créneau chez ce médecin."""
+    def verifier_creneau(
+        self, medecin: Medecin, debut: datetime, patient: Patient, ignorer: RendezVous | None = None
+    ) -> None:
+        """Lève ReservationRefusee si le patient ne peut pas prendre ce créneau chez ce médecin.
+
+        `ignorer` : le rendez-vous que le patient déplace (US16) ; il ne compte ni comme occupé ni pour RG06.
+        """
         maintenant = self.creneaux.horloge()
         premier, dernier = self.creneaux.bornes()
         if debut <= maintenant:
@@ -97,13 +102,16 @@ class ReservationService:
             raise ReservationRefusee(
                 422, f"Ce créneau ne correspond pas aux horaires de consultation de {nom_du_medecin(medecin)}."
             )
-        self.verifier_rg06(medecin, debut, patient, maintenant)
-        if debut not in {c.debut for c in self.creneaux.creneaux_du_jour(medecin, debut.date())}:
+        self.verifier_rg06(medecin, debut, patient, maintenant, ignorer)
+        ignorer_id = ignorer.id if ignorer else None
+        if debut not in {c.debut for c in self.creneaux.creneaux_du_jour(medecin, debut.date(), ignorer_id)}:
             raise ReservationRefusee(409, MESSAGE_CRENEAU_PRIS)
 
-    def verifier_rg06(self, medecin: Medecin, debut: datetime, patient: Patient, maintenant: datetime) -> None:
+    def verifier_rg06(
+        self, medecin: Medecin, debut: datetime, patient: Patient, maintenant: datetime, ignorer: RendezVous | None
+    ) -> None:
         fin = debut + timedelta(minutes=medecin.duree_creneau_minutes)
-        a_venir = self.rendez_vous.a_venir_du_patient(patient.id, maintenant)
+        a_venir = [r for r in self.rendez_vous.a_venir_du_patient(patient.id, maintenant) if r is not ignorer]
         for autre in a_venir:
             fin_autre = autre.date_heure + timedelta(minutes=autre.duree_minutes)
             if autre.date_heure < fin and fin_autre > debut:
