@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.horloge import get_horloge
 from app.models import Medecin
 from app.repositories.disponibilites_repository import DisponibilitesRepository
 from app.schemas.disponibilites import CreneauLibre, DisponibilitesJour, MedecinDetail
@@ -13,8 +12,8 @@ from app.services.creneaux_service import CreneauxService
 router = APIRouter(tags=["médecins"])
 
 
-def get_creneaux_service(session: Session = Depends(get_db), horloge=Depends(get_horloge)) -> CreneauxService:
-    return CreneauxService(DisponibilitesRepository(session), horloge)
+def get_creneaux_service(session: Session = Depends(get_db)) -> CreneauxService:
+    return CreneauxService(DisponibilitesRepository(session))
 
 
 def medecin_ou_404(medecin_id: int, service: CreneauxService) -> Medecin:

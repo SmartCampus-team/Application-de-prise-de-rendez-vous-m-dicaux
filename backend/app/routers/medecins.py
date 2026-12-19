@@ -27,9 +27,7 @@ def lister_specialites(service: MedecinService = Depends(get_medecin_service)) -
     summary="Lister les médecins actifs, filtrés par spécialité et par nom (BF04, BF05)",
 )
 def lister_medecins(
-    specialite: str | None = Query(
-        None, pattern=r"^[a-z0-9-]{1,60}$", description="Slug de la spécialité, par exemple cardiologie"
-    ),
+    specialite: str | None = Query(None, description="Slug de la spécialité, par exemple cardiologie"),
     q: str | None = Query(
         None, min_length=2, max_length=100, description="Nom ou partie du nom, sans tenir compte des accents"
     ),

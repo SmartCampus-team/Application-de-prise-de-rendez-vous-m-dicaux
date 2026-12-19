@@ -24,22 +24,16 @@ class DisponibilitesRepository:
         )
         return self.session.scalar(requete)
 
-    def periodes_occupees(
-        self, medecin_id: int, debut: datetime, fin: datetime, ignorer_rendez_vous_id: int | None = None
-    ) -> list[tuple[datetime, datetime]]:
-        """Rendez-vous actifs (RG05) et périodes bloquées (BF16) qui touchent [debut, fin[.
-
-        `ignorer_rendez_vous_id` : rendez-vous en cours de déplacement (US16), dont le créneau va être libéré.
-        """
-        requete = select(RendezVous).where(
-            RendezVous.medecin_id == medecin_id,
-            RendezVous.actif.is_(True),
-            RendezVous.date_heure >= debut - DUREE_MAXIMALE_RENDEZ_VOUS,
-            RendezVous.date_heure < fin,
+    def periodes_occupees(self, medecin_id: int, debut: datetime, fin: datetime) -> list[tuple[datetime, datetime]]:
+        """Rendez-vous actifs (RG05) et périodes bloquées (BF16) qui touchent [debut, fin[."""
+        rendez_vous = self.session.scalars(
+            select(RendezVous).where(
+                RendezVous.medecin_id == medecin_id,
+                RendezVous.actif.is_(True),
+                RendezVous.date_heure >= debut - DUREE_MAXIMALE_RENDEZ_VOUS,
+                RendezVous.date_heure < fin,
+            )
         )
-        if ignorer_rendez_vous_id is not None:
-            requete = requete.where(RendezVous.id != ignorer_rendez_vous_id)
-        rendez_vous = self.session.scalars(requete)
         indisponibilites = self.session.scalars(
             select(Indisponibilite).where(
                 Indisponibilite.medecin_id == medecin_id,

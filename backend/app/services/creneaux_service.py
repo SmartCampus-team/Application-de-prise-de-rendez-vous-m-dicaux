@@ -54,16 +54,10 @@ class CreneauxService:
         maintenant = self.horloge()
         return maintenant + DELAI_MINIMUM, ajouter_mois(maintenant, HORIZON_MOIS)
 
-    def creneaux_du_jour(self, medecin: Medecin, jour: date, ignorer_rendez_vous_id: int | None = None) -> list[Creneau]:
+    def creneaux_du_jour(self, medecin: Medecin, jour: date) -> list[Creneau]:
         debut_jour = datetime.combine(jour, time.min)
-        occupees = self.repository.periodes_occupees(
-            medecin.id, debut_jour, debut_jour + timedelta(days=1), ignorer_rendez_vous_id
-        )
+        occupees = self.repository.periodes_occupees(medecin.id, debut_jour, debut_jour + timedelta(days=1))
         return self._creneaux_libres(medecin, jour, occupees)
-
-    def creneaux_prevus(self, medecin: Medecin, jour: date) -> list[Creneau]:
-        """Créneaux du jour d'après les horaires et RG07, qu'ils soient pris ou non (contrôle de la réservation)."""
-        return self._creneaux_libres(medecin, jour, occupees=[])
 
     def prochain_jour_disponible(self, medecin: Medecin, apres: date) -> date | None:
         """Premier jour après `apres` qui a au moins un créneau libre, dans l'horizon de 2 mois."""

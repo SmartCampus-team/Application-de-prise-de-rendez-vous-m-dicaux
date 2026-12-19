@@ -7,7 +7,7 @@ from app.models import CodeRole
 from app.schemas.admin_specialites import ModificationSpecialite, NouvelleSpecialite, SpecialiteAdmin
 from app.services.admin_specialites_service import AdminSpecialitesService
 
-TAG = {"name": "administration", "description": "Espace administrateur : spécialités, médecins, comptes (rôle admin)"}
+TAG = {"name": "administration", "description": "Espace administrateur : spécialités, médecins (rôle admin)"}
 
 router = APIRouter(prefix="/admin/specialites", tags=[TAG["name"]], dependencies=[Depends(exiger_role(CodeRole.ADMIN))])
 
