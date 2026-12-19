@@ -1,44 +1,22 @@
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 
-import { listerMedecins, listerSpecialites } from '../../api/medecins.js'
-import { lirePlanning } from '../../api/secretariat.js'
-import GrilleAgenda from '../../components/agenda/GrilleAgenda.jsx'
+import { listerDernieresActions } from '../../api/secretariat.js'
+import { LIBELLES_ROLES } from '../../auth/roles.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { useChargement } from '../../hooks/useChargement.js'
-import { ajouterJours, dateLongue } from '../../outils/dates.js'
-import DernieresActions from './DernieresActions.jsx'
+import { heure, jourCourt } from '../../outils/dates.js'
 import styles from './Secretariat.module.css'
 
-const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/
-const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1)
+/** « 2026-12-07T08:00:00 » → « lun. 7 déc. · 08:00 » */
+function quand(isoDateHeure) {
+  const { jour, numero, mois } = jourCourt(isoDateHeure)
+  return `${jour} ${numero} ${mois} · ${heure(isoDateHeure)}`
+}
 
-// Espace secrétariat (écran 12) : planning du jour de tous les médecins (US21), puis journal des actions (T11).
-// Jour et filtres sont gardés dans l'adresse : ?date=2026-12-16&specialite=cardiologie&medecin=3
+// Espace secrétariat : journal des actions sur les rendez-vous (T11, BNF13). Le planning arrive au Sprint 3 (US21).
 export default function EspaceSecretariatPage() {
   const { utilisateur } = useAuth()
-  const navigate = useNavigate()
-  const [parametres, setParametres] = useSearchParams()
-  const date = FORME_DATE.test(parametres.get('date') ?? '') ? parametres.get('date') : ''
-  const specialite = parametres.get('specialite') ?? ''
-  const medecin = parametres.get('medecin') ?? ''
-
-  const planning = useChargement(
-    (signal) => lirePlanning({ date, specialite, medecin }, { signal }),
-    [date, specialite, medecin],
-  )
-  const specialites = useChargement((signal) => listerSpecialites({ signal }), [])
-  const medecins = useChargement((signal) => listerMedecins({ specialite }, { signal }), [specialite])
-  const donnees = planning.donnees
-  const jour = date || donnees?.aujourdhui
-
-  function changer(champs) {
-    const suite = new URLSearchParams(parametres)
-    for (const [cle, valeur] of Object.entries(champs)) {
-      if (valeur) suite.set(cle, valeur)
-      else suite.delete(cle)
-    }
-    setParametres(suite)
-  }
+  const actions = useChargement((signal) => listerDernieresActions(20, { signal }), [])
 
   return (
     <div className="conteneur">
@@ -48,118 +26,57 @@ export default function EspaceSecretariatPage() {
             <h1 id="titre-secretariat" className="titre-h1">
               Espace secrétariat
             </h1>
-            <p className="texte-secondaire">Bonjour {utilisateur?.prenom}. Voici le planning des médecins.</p>
+            <p className="texte-secondaire">
+              Bonjour {utilisateur?.prenom}. Suivez les réservations, modifications et annulations des patients.
+            </p>
           </div>
           <Link to="/horaires" className="bouton bouton--contour">
             Gérer les horaires des médecins
           </Link>
         </header>
+        <p className="alerte alerte--info">Le planning de tous les médecins arrive au Sprint 3 (US21).</p>
 
-        <section className={`carte ${styles.bloc}`} aria-labelledby="titre-planning">
-          <div className={styles.barre}>
-            <div className={styles.navigation}>
-              <button
-                type="button"
-                className="bouton bouton--contour"
-                aria-label="Jour précédent"
-                disabled={!jour}
-                onClick={() => changer({ date: ajouterJours(jour, -1) })}
-              >
-                ‹
-              </button>
-              <button type="button" className="bouton bouton--secondaire" onClick={() => changer({ date: '' })}>
-                Aujourd’hui
-              </button>
-              <button
-                type="button"
-                className="bouton bouton--contour"
-                aria-label="Jour suivant"
-                disabled={!jour}
-                onClick={() => changer({ date: ajouterJours(jour, 1) })}
-              >
-                ›
-              </button>
-              <input
-                type="date"
-                className={styles.choixJour}
-                aria-label="Choisir un jour"
-                value={jour ?? ''}
-                onChange={(e) => FORME_DATE.test(e.target.value) && changer({ date: e.target.value })}
-              />
-            </div>
-            <div className={styles.filtres}>
-              <label>
-                <span className="texte-petit">Spécialité</span>
-                <select value={specialite} onChange={(e) => changer({ specialite: e.target.value, medecin: '' })}>
-                  <option value="">Toutes</option>
-                  {(specialites.donnees ?? []).map((s) => (
-                    <option key={s.slug} value={s.slug}>
-                      {s.nom}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span className="texte-petit">Médecin</span>
-                <select value={medecin} onChange={(e) => changer({ medecin: e.target.value })}>
-                  <option value="">Tous</option>
-                  {(medecins.donnees ?? []).map((m) => (
-                    <option key={m.id} value={m.id}>
-                      Dr {m.prenom} {m.nom}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
-
+        <section className={`carte ${styles.bloc}`} aria-labelledby="titre-actions">
           <div className={styles.entete}>
-            <div>
-              <h2 id="titre-planning" className={`titre-h2 ${styles.titreJour}`}>
-                <span>{jour ? majuscule(dateLongue(jour)) : 'Planning'}</span>
-                {jour && jour === donnees?.aujourdhui && <span className={styles.pastille}>Aujourd’hui</span>}
-              </h2>
-              {donnees && (
-                <p className="texte-secondaire" role="status">
-                  {donnees.compteurs.rendez_vous} rendez-vous · {donnees.compteurs.creneaux_libres} créneaux libres à
-                  venir · {donnees.compteurs.annulations} annulation{donnees.compteurs.annulations > 1 ? 's' : ''}
-                </p>
-              )}
-            </div>
-            <button type="button" className="bouton bouton--contour" onClick={planning.recharger}>
+            <h2 id="titre-actions" className="titre-h2">
+              Dernières actions sur les rendez-vous
+            </h2>
+            <button type="button" className="bouton bouton--contour" onClick={actions.recharger}>
               Actualiser
             </button>
           </div>
-
-          {planning.erreur && <p className="alerte alerte--erreur">{planning.erreur.message}</p>}
-          {planning.chargement && !donnees && (
+          {actions.erreur && <p className="alerte alerte--erreur">{actions.erreur.message}</p>}
+          {actions.chargement && !actions.donnees && (
             <p className="texte-secondaire" role="status">
-              Chargement du planning…
+              Chargement…
             </p>
           )}
-          {donnees?.medecins.length === 0 && (
-            <p className="texte-secondaire">Aucun médecin ne correspond à ces filtres.</p>
+          {actions.donnees?.length === 0 && (
+            <p className="texte-secondaire">Aucune action pour l’instant : les réservations apparaîtront ici.</p>
           )}
-          {donnees?.medecins.length > 0 && (
-            <GrilleAgenda
-              colonnes={donnees.medecins.map((c) => ({
-                cle: c.medecin_id,
-                titre: c.medecin,
-                sousTitre: c.specialites.join(', '),
-                entrees: c.entrees,
-                consultation: c.consultation,
-              }))}
-              estCliquable={(entree) => entree.type === 'rendez_vous'}
-              onEntree={(entree) =>
-                navigate(`/espace-secretariat/rendez-vous/${entree.rendez_vous.id}`, {
-                  state: { retour: `/espace-secretariat?${parametres}` },
-                })
-              }
-            />
+          {actions.donnees?.length > 0 && (
+            <ul className={styles.actions}>
+              {actions.donnees.map((action) => (
+                <li key={action.id} className={styles.action}>
+                  <span className={`texte-petit ${styles.quand}`}>{quand(action.date_heure)}</span>
+                  <span>
+                    <span className={`${styles.badge} ${styles[action.action]}`}>{action.action_libelle}</span>
+                  </span>
+                  <span>
+                    <strong>{action.rendez_vous.patient}</strong> · {action.rendez_vous.medecin}
+                    <br />
+                    <span className="texte-petit texte-secondaire">
+                      {action.resume} — par {action.auteur} ({LIBELLES_ROLES[action.auteur_role] ?? action.auteur_role})
+                    </span>
+                  </span>
+                  <Link to={`rendez-vous/${action.rendez_vous.id}`} className={`texte-petit ${styles.lien}`}>
+                    Voir le détail
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
-
-        <DernieresActions />
       </section>
     </div>
   )

@@ -4,7 +4,7 @@ Prérequis : données fictives neuves, mot de passe `AtlasSante2026!`.
 
 | # | Action | Résultat attendu | OK ? |
 |---|---|---|---|
-| 1 | Connexion `secretaire@atlas-sante.test` | Espace secrétariat : « Gérer les horaires des médecins », planning du jour (US21, Sprint 3) et, en dessous, « Dernières actions sur les rendez-vous » | |
+| 1 | Connexion `secretaire@atlas-sante.test` | Espace secrétariat : « Gérer les horaires des médecins », annonce du planning (Sprint 3) et « Dernières actions sur les rendez-vous » | |
 | 2 | Dans une autre fenêtre, `patient@atlas-sante.test` réserve un créneau (US10) | — | |
 | 3 | Secrétariat : « Actualiser » | Nouvelle ligne en tête : date et heure, badge « Création », « Sara Bennani · Dr … », « Réservé pour le … — par Sara Bennani (Patient) » | |
 | 4 | « Voir le détail » | Rendez-vous n° … : patient (téléphone, e-mail), médecin et spécialité, date, heure, motif, statut ; « Historique des actions » : la création | |

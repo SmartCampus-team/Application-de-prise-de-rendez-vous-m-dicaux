@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.models import Indisponibilite, Medecin, Patient, RendezVous, Specialite, StatutRendezVous, Utilisateur
+from app.models import Indisponibilite, Medecin, Patient, RendezVous, Specialite
 
 
 class AgendaRepository:
@@ -27,15 +27,6 @@ class AgendaRepository:
         )
         return list(self.session.scalars(requete))
 
-    def nombre_annulations(self, medecin_ids: list[int], debut: datetime, fin: datetime) -> int:
-        requete = select(func.count()).where(
-            RendezVous.medecin_id.in_(medecin_ids),
-            RendezVous.statut == StatutRendezVous.ANNULE,
-            RendezVous.date_heure >= debut,
-            RendezVous.date_heure < fin,
-        )
-        return self.session.scalar(requete)
-
     def indisponibilites(self, medecin_ids: list[int], debut: datetime, fin: datetime) -> list[Indisponibilite]:
         requete = select(Indisponibilite).where(
             Indisponibilite.medecin_id.in_(medecin_ids), Indisponibilite.debut < fin, Indisponibilite.fin > debut
@@ -45,8 +36,7 @@ class AgendaRepository:
     def medecins_actifs(self, specialite: str | None = None, medecin_id: int | None = None) -> list[Medecin]:
         requete = (
             select(Medecin)
-            .join(Medecin.utilisateur)
-            .where(Utilisateur.actif.is_(True))
+            .where(Medecin.actif.is_(True))
             .options(joinedload(Medecin.utilisateur), selectinload(Medecin.specialites), selectinload(Medecin.horaires))
         )
         if specialite:

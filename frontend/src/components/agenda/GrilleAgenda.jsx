@@ -8,16 +8,9 @@ import styles from './GrilleAgenda.module.css'
  *
  * colonnes : [{ cle, titre, sousTitre, entrees, consultation, miseEnAvant }]
  * onChoisirColonne(colonne) : clic sur l'en-tête (par exemple, passer en vue Jour) ;
- * onEntree(entree, colonne) : clic sur une case (rend les cases cliquables) ;
- * estCliquable(entree) : limite les cases cliquables (par exemple, les rendez-vous seulement).
+ * onEntree(entree, colonne) : clic sur une case (rend les cases cliquables).
  */
-export default function GrilleAgenda({
-  colonnes,
-  onChoisirColonne,
-  onEntree,
-  estCliquable = () => true,
-  largeurColonne = '140px',
-}) {
+export default function GrilleAgenda({ colonnes, onChoisirColonne, onEntree, largeurColonne = '140px' }) {
   const heures = [...new Set(colonnes.flatMap((c) => c.entrees.map((e) => heure(e.debut))))].sort()
   const ligne = (horaire) => heures.indexOf(horaire) + 2
   const finDe = (entree) => {
@@ -70,13 +63,9 @@ export default function GrilleAgenda({
             colonne.entrees.map((entree) => (
               <div
                 key={`${colonne.cle}-${entree.debut}`}
-                className={styles.cellule}
                 style={{ gridColumn: index + 2, gridRow: `${ligne(heure(entree.debut))} / ${finDe(entree)}` }}
               >
-                <CaseAgenda
-                  entree={entree}
-                  onClic={onEntree && estCliquable(entree) ? (e) => onEntree(e, colonne) : undefined}
-                />
+                <CaseAgenda entree={entree} onClic={onEntree && ((e) => onEntree(e, colonne))} />
               </div>
             ))
           ) : (
