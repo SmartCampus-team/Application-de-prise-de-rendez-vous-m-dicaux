@@ -1,1 +1,0 @@
-import{o as e}from"./index-CzUXPNRK.js";function t(t,n){return e.get(`/medecins/${t}`,n)}function n(t,n,r){return e.get(`/medecins/${t}/creneaux${n?`?date=${n}`:``}`,r)}export{t as n,n as t};

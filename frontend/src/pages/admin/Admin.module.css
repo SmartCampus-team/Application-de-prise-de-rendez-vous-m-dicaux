@@ -243,28 +243,3 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-
-/* Page Comptes (US27) */
-.filtres {
-  display: grid;
-  gap: var(--espace-3);
-}
-
-.choixRole {
-  min-height: 36px;
-  padding: 0 var(--espace-2);
-  border: 1px solid var(--border-default);
-  border-radius: var(--rayon-petit);
-  background: var(--bg-surface);
-  font: inherit;
-}
-
-@media (min-width: 768px) {
-  .filtres {
-    grid-template-columns: 220px minmax(0, 360px);
-  }
-}
-
-a.action {
-  text-decoration: none;
-}

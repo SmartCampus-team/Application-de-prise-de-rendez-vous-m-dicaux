@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { seConnecter } from '../api/auth.js'
-import { avecRetour, pageApresConnexion } from '../auth/roles.js'
+import { ACCUEIL_PAR_ROLE } from '../auth/roles.js'
 import { useAuth } from '../auth/useAuth.js'
 import ChampSaisie from '../components/ChampSaisie.jsx'
 import styles from './ConnexionPage.module.css'
@@ -17,12 +17,17 @@ function verifier({ email, motDePasse }) {
   return erreurs
 }
 
+// Après la connexion : la page demandée avant (?retour=/…) ou la page d'accueil du rôle.
+function destination(retour, role) {
+  if (retour && retour.startsWith('/') && !retour.startsWith('//')) return retour
+  return ACCUEIL_PAR_ROLE[role] ?? '/'
+}
+
 // Écran 02 du prototype, en version site web.
 export default function ConnexionPage() {
   const navigate = useNavigate()
   const [parametres] = useSearchParams()
   const { connecter } = useAuth()
-  const retour = parametres.get('retour')
   const [valeurs, setValeurs] = useState({ email: '', motDePasse: '' })
   const [erreurs, setErreurs] = useState({})
   const [erreurServeur, setErreurServeur] = useState('')
@@ -41,7 +46,7 @@ export default function ConnexionPage() {
     try {
       const reponse = await seConnecter(valeurs.email.trim(), valeurs.motDePasse)
       connecter(reponse)
-      navigate(pageApresConnexion(retour, reponse.utilisateur.role), { replace: true })
+      navigate(destination(parametres.get('retour'), reponse.utilisateur.role), { replace: true })
     } catch (erreur) {
       setErreurServeur(erreur.message)
     } finally {
@@ -59,9 +64,6 @@ export default function ConnexionPage() {
           <p className="texte-secondaire">Accédez à votre espace Atlas Santé.</p>
         </div>
 
-        {retour?.startsWith('/reserver') && !erreurServeur && (
-          <p className="alerte alerte--info">Connectez-vous, ou créez votre compte, pour réserver le créneau choisi.</p>
-        )}
         {erreurServeur && (
           <p className="alerte alerte--erreur" role="alert">
             {erreurServeur}
@@ -94,7 +96,7 @@ export default function ConnexionPage() {
         </form>
 
         <p className={`texte-petit texte-secondaire ${styles.pied}`}>
-          Pas encore de compte ? <Link to={avecRetour('/inscription', retour)}>Créer un compte</Link>
+          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
         </p>
       </section>
     </div>

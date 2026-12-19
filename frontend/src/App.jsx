@@ -4,6 +4,7 @@ import RouteProtegee from './components/RouteProtegee.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
 import AccueilPage from './pages/AccueilPage.jsx'
 import PageChargement from './pages/PageChargement.jsx'
+import PageEnConstruction from './pages/PageEnConstruction.jsx'
 import PageErreur from './pages/PageErreur.jsx'
 import PageIntrouvable from './pages/PageIntrouvable.jsx'
 
@@ -29,18 +30,12 @@ const router = createBrowserRouter([
         lazy: page(() => import('./pages/ProfilMedecinPage.jsx')),
       },
       {
-        path: 'reserver',
-        element: <RouteProtegee roles={['patient']} />,
-        children: [{ index: true, lazy: page(() => import('./pages/RecapitulatifPage.jsx')) }],
-      },
-      {
         path: 'mes-rendez-vous',
-        element: <RouteProtegee roles={['patient']} />,
-        children: [
-          { index: true, lazy: page(() => import('./pages/MesRendezVousPage.jsx')) },
-          { path: ':id/confirmation', lazy: page(() => import('./pages/ConfirmationPage.jsx')) },
-          { path: ':id/modifier', lazy: page(() => import('./pages/ModifierRendezVousPage.jsx')) },
-        ],
+        element: (
+          <RouteProtegee roles={['patient']}>
+            <PageEnConstruction titre="Mes rendez-vous" livraison="Rendez-vous à venir et historique, Sprint 2" />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'connexion',
@@ -56,16 +51,27 @@ const router = createBrowserRouter([
       },
       {
         path: 'espace-medecin',
-        element: <RouteProtegee roles={['medecin']} />,
-        children: [{ index: true, lazy: page(() => import('./pages/medecin/AgendaPage.jsx')) }],
+        element: (
+          <RouteProtegee roles={['medecin']}>
+            <PageEnConstruction
+              titre="Espace médecin"
+              livraison="Agenda du médecin, Sprint 3"
+              action={{ vers: '/horaires', libelle: 'Gérer mes horaires' }}
+            />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'espace-secretariat',
-        element: <RouteProtegee roles={['secretaire']} />,
-        children: [
-          { index: true, lazy: page(() => import('./pages/secretariat/EspaceSecretariatPage.jsx')) },
-          { path: 'rendez-vous/:id', lazy: page(() => import('./pages/secretariat/DetailRendezVousPage.jsx')) },
-        ],
+        element: (
+          <RouteProtegee roles={['secretaire']}>
+            <PageEnConstruction
+              titre="Espace secrétariat"
+              livraison="Planning de tous les médecins, Sprint 3"
+              action={{ vers: '/horaires', libelle: 'Gérer les horaires des médecins' }}
+            />
+          </RouteProtegee>
+        ),
       },
       {
         path: 'horaires',
@@ -82,7 +88,6 @@ const router = createBrowserRouter([
               { index: true, element: <Navigate to="specialites" replace /> },
               { path: 'specialites', lazy: page(() => import('./pages/admin/SpecialitesPage.jsx')) },
               { path: 'medecins', lazy: page(() => import('./pages/admin/MedecinsPage.jsx')) },
-              { path: 'comptes', lazy: page(() => import('./pages/admin/ComptesPage.jsx')) },
             ],
           },
         ],
