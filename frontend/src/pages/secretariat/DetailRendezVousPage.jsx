@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
 import { lireRendezVousSecretariat } from '../../api/secretariat.js'
 import { LIBELLES_ROLES } from '../../auth/roles.js'
@@ -14,12 +14,13 @@ function telephone(numero) {
 // Détail d'un rendez-vous côté secrétariat, avec l'historique de ses actions (T11, BNF13).
 export default function DetailRendezVousPage() {
   const { id } = useParams()
+  const retour = useLocation().state?.retour ?? '/espace-secretariat' // le planning y met son jour et ses filtres
   const { donnees: rdv, erreur } = useChargement((signal) => lireRendezVousSecretariat(id, { signal }), [id])
 
   return (
     <div className="conteneur">
       <section className={styles.page} aria-labelledby="titre-detail">
-        <Link to="/espace-secretariat" className={`texte-petit ${styles.retour}`}>
+        <Link to={retour} className={`texte-petit ${styles.retour}`}>
           ← Espace secrétariat
         </Link>
         {erreur && <p className="alerte alerte--erreur">{erreur.message}</p>}
