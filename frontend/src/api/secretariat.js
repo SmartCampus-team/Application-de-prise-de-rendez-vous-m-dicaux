@@ -1,4 +1,5 @@
 import { api } from './client.js'
+import { chaineDeRequete } from './requete.js'
 
 /** GET /secretariat/journal : dernières créations, modifications et annulations (T11). */
 export function listerDernieresActions(limite = 20, options) {
@@ -12,12 +13,7 @@ export function lireRendezVousSecretariat(id, options) {
 
 /** GET /secretariat/planning : un jour (AAAA-MM-JJ, aujourd'hui par défaut), une colonne par médecin (US21). */
 export function lirePlanning({ date, specialite, medecin } = {}, options) {
-  const parametres = new URLSearchParams({
-    ...(date && { date }),
-    ...(specialite && { specialite }),
-    ...(medecin && { medecin }),
-  })
-  return api.get(`/secretariat/planning${parametres.size ? `?${parametres}` : ''}`, options)
+  return api.get(`/secretariat/planning${chaineDeRequete({ date, specialite, medecin })}`, options)
 }
 
 /** GET /secretariat/patients?q= : patients par nom, téléphone ou e-mail, 2 caractères au moins (US24). */
