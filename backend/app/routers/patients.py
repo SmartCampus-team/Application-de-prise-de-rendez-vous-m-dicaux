@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependances import exiger_role
 from app.core.horloge import get_horloge
 from app.models import CodeRole
-from app.schemas.patients import FichePatient, PatientTrouve
+from app.schemas.patients import FichePatient, NouveauPatient, PatientTrouve
 from app.services.patients_service import PatientsService
 
 router = APIRouter(
@@ -28,3 +28,14 @@ def rechercher(
 @router.get("/{patient_id}", response_model=FichePatient, summary="Fiche d'un patient et ses rendez-vous (BF16)")
 def lire_la_fiche(patient_id: int, service: PatientsService = Depends(get_service)) -> FichePatient:
     return service.fiche(patient_id)
+
+
+@router.post(
+    "",
+    response_model=PatientTrouve,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer la fiche d'un patient qui appelle, sans mot de passe (US22, BNF04)",
+    responses={status.HTTP_409_CONFLICT: {"description": "Adresse e-mail déjà utilisée (RG01)"}},
+)
+def creer_une_fiche(demande: NouveauPatient, service: PatientsService = Depends(get_service)) -> PatientTrouve:
+    return service.creer(demande)

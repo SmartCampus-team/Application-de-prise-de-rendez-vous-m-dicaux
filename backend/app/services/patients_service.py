@@ -9,14 +9,19 @@ from collections.abc import Callable
 from datetime import datetime
 
 from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Patient, StatutRendezVous
+from app.models import CodeRole, Patient, Role, StatutRendezVous, Utilisateur
 from app.repositories.patient_repository import PatientRepository
-from app.schemas.patients import FichePatient, PatientTrouve, RendezVousDuPatient
+from app.repositories.utilisateur_repository import UtilisateurRepository
+from app.schemas.patients import FichePatient, NouveauPatient, PatientTrouve, RendezVousDuPatient
 from app.services.cloture_service import clore_les_rendez_vous_passes
 from app.services.creneaux_service import maintenant_clinique
 from app.services.medecin_service import normaliser
+
+MESSAGE_EMAIL_PRIS = "Un compte existe déjà avec cette adresse e-mail : recherchez ce patient."
 
 NOMBRE_MAXIMAL_DE_RESULTATS = 20
 
@@ -63,3 +68,26 @@ class PatientsService:
             a_venir=a_venir,
             historique=historique,
         )
+
+    def creer(self, demande: NouveauPatient) -> PatientTrouve:
+        """Fiche sans mot de passe (US22) : le patient l'active en créant son compte en ligne, même adresse et
+        même téléphone (RG01 : une adresse e-mail = une seule fiche)."""
+        if UtilisateurRepository(self.session).par_email(demande.email) is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, MESSAGE_EMAIL_PRIS)
+        role = self.session.scalar(select(Role).where(Role.code == CodeRole.PATIENT))
+        compte = Utilisateur(
+            email=demande.email,
+            mot_de_passe_hash=None,
+            prenom=demande.prenom,
+            nom=demande.nom,
+            telephone=demande.telephone,
+            role=role or Role(code=CodeRole.PATIENT, libelle="Patient"),
+        )
+        patient = Patient(utilisateur=compte, consentement_donnees_le=self.horloge())  # BNF04
+        self.session.add(patient)
+        try:
+            self.session.commit()
+        except IntegrityError:  # même adresse enregistrée au même instant
+            self.session.rollback()
+            raise HTTPException(status.HTTP_409_CONFLICT, MESSAGE_EMAIL_PRIS) from None
+        return PatientTrouve.depuis(patient)
