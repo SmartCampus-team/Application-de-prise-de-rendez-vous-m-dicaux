@@ -93,6 +93,8 @@ class ActionRecente(EntreeJournal):
 
 
 class DetailRendezVous(RendezVousResume):
+    medecin_id: int
+    modifiable: bool  # à venir et pas encore commencé : le secrétariat peut le déplacer ou l'annuler (US23)
     patient_telephone: str | None
     patient_email: str
     specialites: list[str]
@@ -102,10 +104,13 @@ class DetailRendezVous(RendezVousResume):
     journal: list[EntreeJournal]
 
     @classmethod
-    def depuis(cls, rendez_vous: RendezVous) -> "DetailRendezVous":
+    def depuis(cls, rendez_vous: RendezVous, maintenant: datetime | None = None) -> "DetailRendezVous":
         patient = rendez_vous.patient.utilisateur
+        a_venir = rendez_vous.statut == StatutRendezVous.A_VENIR
         return cls(
             **RendezVousResume.champs(rendez_vous),
+            medecin_id=rendez_vous.medecin_id,
+            modifiable=a_venir and maintenant is not None and rendez_vous.date_heure > maintenant,
             patient_telephone=patient.telephone,
             patient_email=patient.email,
             specialites=sorted(s.nom for s in rendez_vous.medecin.specialites),
