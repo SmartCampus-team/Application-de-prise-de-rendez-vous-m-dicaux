@@ -19,3 +19,13 @@ export function lirePlanning({ date, specialite, medecin } = {}, options) {
   })
   return api.get(`/secretariat/planning${parametres.size ? `?${parametres}` : ''}`, options)
 }
+
+/** GET /secretariat/patients?q= : patients par nom, téléphone ou e-mail, 2 caractères au moins (US24). */
+export function rechercherPatients(q, options) {
+  return api.get(`/secretariat/patients?${new URLSearchParams({ q })}`, options)
+}
+
+/** GET /secretariat/patients/{id} : fiche du patient, rendez-vous à venir et historique (US24). */
+export function lireFichePatient(id, options) {
+  return api.get(`/secretariat/patients/${id}`, options)
+}

@@ -65,6 +65,8 @@ const router = createBrowserRouter([
         children: [
           { index: true, lazy: page(() => import('./pages/secretariat/EspaceSecretariatPage.jsx')) },
           { path: 'rendez-vous/:id', lazy: page(() => import('./pages/secretariat/DetailRendezVousPage.jsx')) },
+          { path: 'patients', lazy: page(() => import('./pages/secretariat/PatientsPage.jsx')) },
+          { path: 'patients/:id', lazy: page(() => import('./pages/secretariat/FichePatientPage.jsx')) },
         ],
       },
       {

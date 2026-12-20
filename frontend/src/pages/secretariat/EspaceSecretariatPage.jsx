@@ -50,9 +50,14 @@ export default function EspaceSecretariatPage() {
             </h1>
             <p className="texte-secondaire">Bonjour {utilisateur?.prenom}. Voici le planning des médecins.</p>
           </div>
-          <Link to="/horaires" className="bouton bouton--contour">
-            Gérer les horaires des médecins
-          </Link>
+          <div className={styles.navigation}>
+            <Link to="/espace-secretariat/patients" className="bouton bouton--primaire">
+              Rechercher un patient
+            </Link>
+            <Link to="/horaires" className="bouton bouton--contour">
+              Gérer les horaires des médecins
+            </Link>
+          </div>
         </header>
 
         <section className={`carte ${styles.bloc}`} aria-labelledby="titre-planning">
