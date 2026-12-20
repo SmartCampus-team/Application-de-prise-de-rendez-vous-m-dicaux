@@ -2,9 +2,10 @@
 
 Ticket : SC-18 · Modéliser la base de données.
 
-Contenu : 4 rôles, 6 spécialités, 8 médecins avec leurs horaires, 3 patients de test,
-1 secrétaire et 1 administrateur, soit au moins un compte par rôle ; 5 rendez-vous de Sara Bennani
-(patient@atlas-sante.test) pour la recette de l'historique et de la règle des 3 heures (US14).
+Contenu : 4 rôles, 6 spécialités, 8 médecins avec leurs horaires, 5 patients de test et 1 fiche patient
+sans compte en ligne (US22), 1 secrétaire et 1 administrateur, soit au moins un compte par rôle ;
+5 rendez-vous de Sara Bennani (patient@atlas-sante.test) pour la recette de l'historique et de la règle
+des 3 heures (US14) ; 3 rendez-vous dans l'agenda de Dr Salma Benali (US18).
 Toutes les données sont inventées ; les adresses en .test n'existent pas.
 
 Usage, depuis le dossier backend/ et après « alembic upgrade head » :
@@ -136,6 +137,12 @@ PATIENTS = [
     ("Rachid", "Bennis", "rachid.bennis@atlas-sante.test", "0600000005"),
 ]
 
+# US22 : fiche créée par le secrétariat au téléphone, sans mot de passe ; la patiente l'active en créant son
+# compte en ligne avec la même adresse et le même numéro.
+FICHES_SANS_COMPTE = [
+    ("Fatima", "Ouali", "fatima.ouali@atlas-sante.test", "0600000006"),
+]
+
 PERSONNEL = [
     (CodeRole.SECRETAIRE, "Khadija", "Naciri", "secretaire@atlas-sante.test"),
     (CodeRole.ADMIN, "Administrateur", "Atlas", "admin@atlas-sante.test"),
@@ -229,6 +236,17 @@ def charger_donnees(session: Session) -> dict[str, int]:
         )
         session.add(Patient(utilisateur=compte, consentement_donnees_le=maintenant))
 
+    for prenom, nom, email, telephone in FICHES_SANS_COMPTE:
+        compte = Utilisateur(
+            email=email,
+            mot_de_passe_hash=None,
+            prenom=prenom,
+            nom=nom,
+            telephone=telephone,
+            role=roles[CodeRole.PATIENT],
+        )
+        session.add(Patient(utilisateur=compte, consentement_donnees_le=maintenant))
+
     for code, prenom, nom, email in PERSONNEL:
         session.add(Utilisateur(email=email, mot_de_passe_hash=empreinte, prenom=prenom, nom=nom, role=roles[code]))
 
@@ -238,7 +256,7 @@ def charger_donnees(session: Session) -> dict[str, int]:
         "rôles": len(ROLES),
         "spécialités": len(SPECIALITES),
         "médecins": len(MEDECINS),
-        "patients": len(PATIENTS),
+        "patients": len(PATIENTS) + len(FICHES_SANS_COMPTE),
         "personnel": len(PERSONNEL),
         "rendez-vous": rendez_vous,
     }
@@ -349,6 +367,7 @@ def main() -> None:
     print("  patient    : patient@atlas-sante.test (5 rendez-vous : historique et règle des 3 heures)")
     print(f"  médecin    : {adresse_medecin('Salma', 'Benali')} (agenda : 2 rendez-vous à venir, 1 terminé)")
     print("  secrétaire : secretaire@atlas-sante.test")
+    print("  fiche sans compte (US22) : fatima.ouali@atlas-sante.test, 0600000006")
     print("  admin      : admin@atlas-sante.test")
 
 

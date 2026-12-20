@@ -32,6 +32,8 @@ def test_mots_de_passe_haches(session):
     compte = session.scalar(select(Utilisateur).where(Utilisateur.email == "patient@atlas-sante.test"))
     assert compte.mot_de_passe_hash != MOT_DE_PASSE_DE_TEST
     assert verifier_mot_de_passe(MOT_DE_PASSE_DE_TEST, compte.mot_de_passe_hash)
+    fiche = session.scalar(select(Utilisateur).where(Utilisateur.email == "fatima.ouali@atlas-sante.test"))
+    assert fiche.patient is not None and fiche.mot_de_passe_hash is None  # US22 : fiche sans compte en ligne
 
 
 def test_reinitialiser_puis_recharger(session):
@@ -98,4 +100,5 @@ def test_agenda_de_benali_sans_toucher_aux_recettes_precedentes(session):
     assert all(session.scalar(select(JournalAudit).where(JournalAudit.rendez_vous_id == r.id)) for r in agenda)
 
     mercredi = date(2026, 12, 16)
-    assert [prochain_jour(mercredi, j) for j in (2, 3, 1)] == [date(2026, 12, 23), date(2026, 12, 17), date(2026, 12, 22)]
+    prochains = [prochain_jour(mercredi, j) for j in (2, 3, 1)]
+    assert prochains == [date(2026, 12, 23), date(2026, 12, 17), date(2026, 12, 22)]
