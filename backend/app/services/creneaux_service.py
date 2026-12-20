@@ -18,7 +18,8 @@ from app.models import Medecin
 from app.repositories.disponibilites_repository import DisponibilitesRepository
 
 FUSEAU_CLINIQUE = ZoneInfo("Africa/Casablanca")
-DELAI_MINIMUM = timedelta(hours=4)  # RG07
+DELAI_MINIMUM = timedelta(hours=4)  # RG07, réservation en ligne
+DELAI_SECRETARIAT = timedelta(0)  # le secrétariat réserve ou déplace jusqu'au début du créneau (US22, US23)
 HORIZON_MOIS = 2  # RG07 : 2 mois
 
 
@@ -45,14 +46,16 @@ class CreneauxService:
         self,
         repository: DisponibilitesRepository,
         horloge: Callable[[], datetime] = maintenant_clinique,
+        delai_minimum: timedelta = DELAI_MINIMUM,
     ) -> None:
         self.repository = repository
         self.horloge = horloge
+        self.delai_minimum = delai_minimum
 
     def bornes(self) -> tuple[datetime, datetime]:
         """Premier et dernier début de créneau réservables à cet instant (RG07)."""
         maintenant = self.horloge()
-        return maintenant + DELAI_MINIMUM, ajouter_mois(maintenant, HORIZON_MOIS)
+        return maintenant + self.delai_minimum, ajouter_mois(maintenant, HORIZON_MOIS)
 
     def creneaux_du_jour(self, medecin: Medecin, jour: date, ignorer_rendez_vous_id: int | None = None) -> list[Creneau]:
         debut_jour = datetime.combine(jour, time.min)

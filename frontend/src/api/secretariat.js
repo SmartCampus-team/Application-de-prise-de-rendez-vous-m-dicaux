@@ -29,3 +29,13 @@ export function rechercherPatients(q, options) {
 export function lireFichePatient(id, options) {
   return api.get(`/secretariat/patients/${id}`, options)
 }
+
+/** POST /secretariat/patients : fiche d'un patient qui appelle, sans mot de passe (US22). */
+export function creerFichePatient(fiche) {
+  return api.post('/secretariat/patients', fiche)
+}
+
+/** POST /secretariat/rendez-vous : { patient_id, medecin_id, debut, motif }, jusqu'au début du créneau (US22). */
+export function reserverPourUnPatient(demande) {
+  return api.post('/secretariat/rendez-vous', demande)
+}

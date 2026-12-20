@@ -8,7 +8,7 @@ from app.repositories.utilisateur_repository import UtilisateurRepository
 from app.schemas.auth import DemandeConnexion, ReponseJeton, UtilisateurConnecte
 from app.schemas.inscription import DemandeInscription
 from app.services.auth_service import AuthService, CompteDesactive, IdentifiantsInvalides
-from app.services.inscription_service import EmailDejaUtilise, InscriptionService
+from app.services.inscription_service import EmailDejaUtilise, InscriptionService, TelephoneDifferent
 
 TAG = {"name": "authentification", "description": "Connexion, création de compte et session"}
 
@@ -56,10 +56,20 @@ def lire_compte_connecte(utilisateur: Utilisateur = Depends(get_utilisateur_cour
     response_model=ReponseJeton,
     status_code=status.HTTP_201_CREATED,
     summary="Créer un compte patient (BF01) ; le patient est connecté dans la foulée",
-    responses={status.HTTP_409_CONFLICT: {"description": "Adresse e-mail déjà utilisée (RG01)"}},
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "description": "Adresse e-mail déjà utilisée (RG01), ou fiche du secrétariat avec un autre téléphone"
+        }
+    },
 )
 def creer_compte(demande: DemandeInscription, session: Session = Depends(get_db)) -> ReponseJeton:
     try:
         return InscriptionService(session).creer_compte_patient(demande)
     except EmailDejaUtilise:
         raise HTTPException(status.HTTP_409_CONFLICT, "Un compte existe déjà avec cette adresse e-mail.") from None
+    except TelephoneDifferent:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "La clinique a déjà une fiche à cette adresse e-mail. Saisissez le numéro de téléphone donné au "
+            "secrétariat pour la retrouver, ou appelez la clinique.",
+        ) from None

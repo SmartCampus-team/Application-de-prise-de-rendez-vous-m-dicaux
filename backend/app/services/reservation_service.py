@@ -8,6 +8,9 @@ Contrôles, dans cet ordre :
 Le rendez-vous est créé « À venir », avec son auteur (cree_par) et sa date de création (cree_le), et la
 création est écrite dans le journal d'audit, dans la même transaction (T11, BNF13).
 
+Le secrétariat réserve aussi pour un patient qui appelle (US22) : mêmes contrôles, mais jusqu'au début du
+créneau (pas de délai de 4 heures) ; l'auteur du rendez-vous est alors la secrétaire.
+
 Double réservation simultanée (US11, BNF06) : si deux patients passent les contrôles au même instant, la
 contrainte UNIQUE (medecin_id, date_heure, actif) de la base n'enregistre que le premier. L'erreur
 d'intégrité du second annule sa transaction et devient une réponse 409.
@@ -23,7 +26,7 @@ from app.models import ActionAudit, Medecin, Patient, RendezVous, StatutRendezVo
 from app.repositories.disponibilites_repository import DisponibilitesRepository
 from app.repositories.rendez_vous_repository import RendezVousRepository
 from app.schemas.rendez_vous import DemandeReservation
-from app.services.creneaux_service import CreneauxService, maintenant_clinique
+from app.services.creneaux_service import DELAI_MINIMUM, DELAI_SECRETARIAT, CreneauxService, maintenant_clinique
 from app.services.journal_service import JournalService
 from app.services.textes import date_et_heure, date_longue
 
@@ -44,19 +47,25 @@ def nom_du_medecin(medecin: Medecin) -> str:
 
 
 class ReservationService:
-    def __init__(self, session: Session, horloge: Callable[[], datetime] = maintenant_clinique) -> None:
+    def __init__(
+        self, session: Session, horloge: Callable[[], datetime] = maintenant_clinique, secretariat: bool = False
+    ) -> None:
         self.session = session
-        self.creneaux = CreneauxService(DisponibilitesRepository(session), horloge)
+        self.secretariat = secretariat
+        delai = DELAI_SECRETARIAT if secretariat else DELAI_MINIMUM
+        self.creneaux = CreneauxService(DisponibilitesRepository(session), horloge, delai)
         self.rendez_vous = RendezVousRepository(session)
         self.journal = JournalService(session, horloge)
 
-    def reserver(self, auteur: Utilisateur, demande: DemandeReservation) -> RendezVous:
+    def reserver(self, auteur: Utilisateur, demande: DemandeReservation, patient: Patient | None = None) -> RendezVous:
+        """Réserve pour `patient` (secrétariat, US22) ou, par défaut, pour l'auteur lui-même (patient, US10)."""
+        patient = patient or auteur.patient
         medecin = self.creneaux.repository.medecin_actif(demande.medecin_id)
         if medecin is None:
             raise ReservationRefusee(404, "Médecin introuvable.")
-        self.verifier_creneau(medecin, demande.debut, auteur.patient)
+        self.verifier_creneau(medecin, demande.debut, patient)
         rendez_vous = RendezVous(
-            patient_id=auteur.patient.id,
+            patient_id=patient.id,
             medecin_id=medecin.id,
             date_heure=demande.debut,
             duree_minutes=medecin.duree_creneau_minutes,
@@ -95,9 +104,8 @@ class ReservationService:
                 "Pour un rendez-vous plus proche, appelez le secrétariat de la clinique.",
             )
         if debut > dernier:
-            raise ReservationRefusee(
-                422, f"La réservation en ligne est ouverte 2 mois à l'avance, jusqu'au {date_longue(dernier)} (RG07)."
-            )
+            ouverture = "Les rendez-vous s'ouvrent" if self.secretariat else "La réservation en ligne est ouverte"
+            raise ReservationRefusee(422, f"{ouverture} 2 mois à l'avance, jusqu'au {date_longue(dernier)} (RG07).")
         if debut not in {c.debut for c in self.creneaux.creneaux_prevus(medecin, debut.date())}:
             raise ReservationRefusee(
                 422, f"Ce créneau ne correspond pas aux horaires de consultation de {nom_du_medecin(medecin)}."
@@ -111,19 +119,20 @@ class ReservationService:
         self, medecin: Medecin, debut: datetime, patient: Patient, maintenant: datetime, ignorer: RendezVous | None
     ) -> None:
         fin = debut + timedelta(minutes=medecin.duree_creneau_minutes)
+        sujet = f"{patient.utilisateur.prenom} {patient.utilisateur.nom} a" if self.secretariat else "Vous avez"
         a_venir = [r for r in self.rendez_vous.a_venir_du_patient(patient.id, maintenant) if r is not ignorer]
         for autre in a_venir:
             fin_autre = autre.date_heure + timedelta(minutes=autre.duree_minutes)
             if autre.date_heure < fin and fin_autre > debut:
                 raise ReservationRefusee(
                     409,
-                    f"Vous avez déjà un rendez-vous à ce moment-là : {nom_du_medecin(autre.medecin)}, "
+                    f"{sujet} déjà un rendez-vous à ce moment-là : {nom_du_medecin(autre.medecin)}, "
                     f"le {date_et_heure(autre.date_heure)} (RG06).",
                 )
         for autre in a_venir:
             if autre.medecin_id == medecin.id:
                 raise ReservationRefusee(
                     409,
-                    f"Vous avez déjà un rendez-vous à venir avec {nom_du_medecin(medecin)}, le "
+                    f"{sujet} déjà un rendez-vous à venir avec {nom_du_medecin(medecin)}, le "
                     f"{date_et_heure(autre.date_heure)}. Modifiez-le ou annulez-le avant d'en réserver un autre (RG06).",
                 )

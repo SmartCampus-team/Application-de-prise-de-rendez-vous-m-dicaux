@@ -1,0 +1,145 @@
+.fenetre {
+  width: min(94vw, 560px);
+  max-height: 92vh;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--rayon-grand);
+  background: var(--bg-surface);
+  box-shadow: var(--ombre-douce);
+  color: var(--text-primary);
+}
+
+.fenetre::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+
+.contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  padding: var(--espace-6);
+}
+
+.contenu p {
+  margin: 0;
+}
+
+.creneau {
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-moyen);
+  background: var(--primary-100);
+  color: var(--primary-700);
+  font-weight: 600;
+}
+
+.creneau::first-letter {
+  text-transform: uppercase;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  font-weight: 600;
+}
+
+.champ input,
+.champ textarea {
+  min-height: 44px;
+  padding: var(--espace-2) var(--espace-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  font: inherit;
+  font-weight: 400;
+}
+
+.erreurChamp {
+  color: var(--danger-500);
+  font-size: var(--petit-taille);
+  font-weight: 400;
+}
+
+.trouves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.trouve {
+  width: 100%;
+  padding: var(--espace-2) var(--espace-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+  background: var(--bg-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trouve:hover,
+.trouve:focus-visible {
+  border-color: var(--primary-500);
+  background: var(--primary-100);
+}
+
+.choisi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--rayon-moyen);
+}
+
+.grille {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  font-weight: 400;
+}
+
+.case input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary-500);
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espace-3);
+}
+
+.lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-500);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (min-width: 560px) {
+  .grille {
+    grid-template-columns: 1fr 1fr;
+  }
+}

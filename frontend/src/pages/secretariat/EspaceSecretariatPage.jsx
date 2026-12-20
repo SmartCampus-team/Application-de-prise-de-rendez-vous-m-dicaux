@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { listerMedecins, listerSpecialites } from '../../api/medecins.js'
@@ -5,8 +6,9 @@ import { lirePlanning } from '../../api/secretariat.js'
 import GrilleAgenda from '../../components/agenda/GrilleAgenda.jsx'
 import { useAuth } from '../../auth/useAuth.js'
 import { useChargement } from '../../hooks/useChargement.js'
-import { ajouterJours, dateLongue } from '../../outils/dates.js'
+import { ajouterJours, dateLongue, heure } from '../../outils/dates.js'
 import DernieresActions from './DernieresActions.jsx'
+import NouveauRendezVous from './NouveauRendezVous.jsx'
 import styles from './Secretariat.module.css'
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -30,6 +32,27 @@ export default function EspaceSecretariatPage() {
   const medecins = useChargement((signal) => listerMedecins({ specialite }, { signal }), [specialite])
   const donnees = planning.donnees
   const jour = date || donnees?.aujourdhui
+  const [creneau, setCreneau] = useState(null) // créneau libre choisi pour un nouveau rendez-vous (US22)
+  const [message, setMessage] = useState(null)
+  const [versionDuJournal, setVersionDuJournal] = useState(0) // relit le journal après un nouveau rendez-vous
+
+  function ouvrir(entree, colonne) {
+    if (entree.type === 'rendez_vous') {
+      navigate(`/espace-secretariat/rendez-vous/${entree.rendez_vous.id}`, {
+        state: { retour: `/espace-secretariat?${parametres}` },
+      })
+    } else {
+      setMessage(null)
+      setCreneau({ medecin_id: colonne.cle, medecin: colonne.titre, debut: entree.debut, fin: entree.fin })
+    }
+  }
+
+  function reserve(rendezVous) {
+    setCreneau(null)
+    setMessage(rendezVous)
+    planning.recharger()
+    setVersionDuJournal((v) => v + 1)
+  }
 
   function changer(champs) {
     const suite = new URLSearchParams(parametres)
@@ -48,7 +71,9 @@ export default function EspaceSecretariatPage() {
             <h1 id="titre-secretariat" className="titre-h1">
               Espace secrétariat
             </h1>
-            <p className="texte-secondaire">Bonjour {utilisateur?.prenom}. Voici le planning des médecins.</p>
+            <p className="texte-secondaire">
+              Bonjour {utilisateur?.prenom}. Cliquez sur un créneau libre pour prendre un rendez-vous.
+            </p>
           </div>
           <div className={styles.navigation}>
             <Link to="/espace-secretariat/patients" className="bouton bouton--primaire">
@@ -136,6 +161,12 @@ export default function EspaceSecretariatPage() {
             </button>
           </div>
 
+          {message && (
+            <p className="alerte alerte--succes" role="status">
+              Rendez-vous de {message.patient} avec {message.medecin} enregistré le {dateLongue(message.debut)} à{' '}
+              {heure(message.debut)}. <Link to={`/espace-secretariat/rendez-vous/${message.id}`}>Voir le détail</Link>
+            </p>
+          )}
           {planning.erreur && <p className="alerte alerte--erreur">{planning.erreur.message}</p>}
           {planning.chargement && !donnees && (
             <p className="texte-secondaire" role="status">
@@ -154,17 +185,14 @@ export default function EspaceSecretariatPage() {
                 entrees: c.entrees,
                 consultation: c.consultation,
               }))}
-              estCliquable={(entree) => entree.type === 'rendez_vous'}
-              onEntree={(entree) =>
-                navigate(`/espace-secretariat/rendez-vous/${entree.rendez_vous.id}`, {
-                  state: { retour: `/espace-secretariat?${parametres}` },
-                })
-              }
+              estCliquable={(entree) => entree.type === 'rendez_vous' || (entree.type === 'libre' && !entree.passe)}
+              onEntree={ouvrir}
             />
           )}
         </section>
 
-        <DernieresActions />
+        <DernieresActions key={versionDuJournal} />
+        {creneau && <NouveauRendezVous creneau={creneau} onFermer={() => setCreneau(null)} onReserve={reserve} />}
       </section>
     </div>
   )
