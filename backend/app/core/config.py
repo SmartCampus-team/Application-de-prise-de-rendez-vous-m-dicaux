@@ -3,10 +3,11 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DOSSIER_BACKEND = Path(__file__).resolve().parents[2]
+CLE_DE_DEVELOPPEMENT = "cle-de-developpement-a-remplacer-en-demonstration"
 
 
 class Settings(BaseSettings):
@@ -29,7 +30,7 @@ class Settings(BaseSettings):
     cors_origines: str = "http://localhost:5173"
 
     # Jetons de connexion (JWT) : changer la clé en démonstration, au moins 32 caractères
-    jwt_cle_secrete: str = "cle-de-developpement-a-remplacer-en-demonstration"
+    jwt_cle_secrete: str = CLE_DE_DEVELOPPEMENT
     jwt_duree_minutes: int = 120
 
     # Coordonnées de la clinique affichées aux patients (US12) : valeurs fictives de démonstration
@@ -48,6 +49,18 @@ class Settings(BaseSettings):
                     "(exemple : http://localhost:5173, sans / final et sans *)."
                 )
         return valeur
+
+    @model_validator(mode="after")
+    def verifier_la_demonstration(self) -> "Settings":
+        """T13 : en démonstration, des jetons signés avec la clé publique du dépôt seraient falsifiables."""
+        if self.environnement == "demo" and (
+            self.jwt_cle_secrete == CLE_DE_DEVELOPPEMENT or len(self.jwt_cle_secrete) < 32
+        ):
+            raise ValueError(
+                "JWT_CLE_SECRETE : en démonstration, une clé propre d'au moins 32 caractères est obligatoire "
+                '(python -c "import secrets; print(secrets.token_urlsafe(48))").'
+            )
+        return self
 
     @property
     def liste_cors_origines(self) -> list[str]:

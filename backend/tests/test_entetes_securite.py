@@ -71,6 +71,15 @@ def test_hsts_en_demonstration_seulement():
 
     from app.main import creer_application
 
-    demonstration = creer_application(Settings(environnement="demo"))
+    demonstration = creer_application(Settings(environnement="demo", jwt_cle_secrete="x" * 48))
     with TestClient(demonstration) as client_demo:
         assert client_demo.get("/sante").headers["strict-transport-security"].startswith("max-age=31536000")
+
+
+@pytest.mark.parametrize("cle", [None, "trop-courte"])
+def test_t13_la_demonstration_exige_une_cle_jwt_propre(monkeypatch, cle):
+    monkeypatch.delenv("JWT_CLE_SECRETE")  # None : la clé de développement écrite dans le dépôt
+    reglages = {"environnement": "demo"} | ({"jwt_cle_secrete": cle} if cle else {})
+    with pytest.raises(ValidationError, match="JWT_CLE_SECRETE"):
+        Settings(**reglages)
+    Settings(environnement="local")  # en local, la clé de développement reste acceptée
