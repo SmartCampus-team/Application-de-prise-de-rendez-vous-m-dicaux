@@ -5,8 +5,10 @@ from app.core.database import get_db
 from app.core.dependances import exiger_role
 from app.core.horloge import get_horloge
 from app.models import CodeRole, Patient, Utilisateur
-from app.schemas.journal import RendezVousResume
+from app.schemas.journal import DetailRendezVous, RendezVousResume
+from app.schemas.rendez_vous import DemandeNouveauCreneau
 from app.schemas.rendez_vous_secretariat import ReservationSecretariat
+from app.services.changement_secretariat_service import ChangementSecretariatService
 from app.services.reservation_service import ReservationRefusee, ReservationService
 
 reserve_secretariat = exiger_role(CodeRole.SECRETAIRE)
@@ -41,3 +43,53 @@ def reserver_pour_un_patient(
     except ReservationRefusee as refus:
         raise HTTPException(refus.statut, refus.message) from None
     return RendezVousResume.depuis(rendez_vous)
+
+
+def get_changement_service(
+    session: Session = Depends(get_db), horloge=Depends(get_horloge)
+) -> ChangementSecretariatService:
+    return ChangementSecretariatService(session, horloge)
+
+
+@router.patch(
+    "/{rendez_vous_id}/annulation",
+    response_model=DetailRendezVous,
+    summary="Annuler un rendez-vous à la demande du patient, jusqu'à son début (US23, RG09, RG12)",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "Rendez-vous inconnu"},
+        status.HTTP_409_CONFLICT: {"description": "Déjà annulé, commencé ou passé"},
+    },
+)
+def annuler(
+    rendez_vous_id: int,
+    secretaire: Utilisateur = Depends(reserve_secretariat),
+    service: ChangementSecretariatService = Depends(get_changement_service),
+) -> DetailRendezVous:
+    try:
+        rendez_vous = service.annuler(rendez_vous_id, secretaire)
+    except ReservationRefusee as refus:
+        raise HTTPException(refus.statut, refus.message) from None
+    return DetailRendezVous.depuis(rendez_vous, service.horloge())
+
+
+@router.patch(
+    "/{rendez_vous_id}/creneau",
+    response_model=DetailRendezVous,
+    summary="Déplacer un rendez-vous sur un autre créneau du même médecin, jusqu'à son début (US23, RG05, RG06)",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "Rendez-vous inconnu"},
+        status.HTTP_409_CONFLICT: {"description": "Créneau pris, autre rendez-vous du patient, ou déjà commencé"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Créneau passé, hors horaires ou identique"},
+    },
+)
+def deplacer(
+    rendez_vous_id: int,
+    demande: DemandeNouveauCreneau,
+    secretaire: Utilisateur = Depends(reserve_secretariat),
+    service: ChangementSecretariatService = Depends(get_changement_service),
+) -> DetailRendezVous:
+    try:
+        rendez_vous = service.deplacer(rendez_vous_id, secretaire, demande.debut)
+    except ReservationRefusee as refus:
+        raise HTTPException(refus.statut, refus.message) from None
+    return DetailRendezVous.depuis(rendez_vous, service.horloge())

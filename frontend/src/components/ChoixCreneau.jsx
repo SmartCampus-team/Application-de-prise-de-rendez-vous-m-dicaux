@@ -14,12 +14,25 @@ import styles from './ChoixCreneau.module.css'
  *   <ChoixCreneau medecin={fiche} jourInitial="2026-12-10" libelleBouton="Continuer" onValider={(creneau) => …} />
  *
  * `medecin` : réponse de GET /medecins/{id} ; `children` : textes d'aide affichés sous le bouton.
+ * `chargerCreneaux(medecinId, jour, options)` : par défaut les créneaux publics ; le secrétariat passe les siens,
+ * sans délai de 4 heures (US23).
  * Pour recharger les créneaux (après « Ce créneau vient d'être réservé »), changer la `key` du composant.
  */
-export default function ChoixCreneau({ medecin, jourInitial = null, libelleBouton, onValider, desactive, children }) {
+export default function ChoixCreneau({
+  medecin,
+  jourInitial = null,
+  libelleBouton,
+  onValider,
+  desactive,
+  chargerCreneaux = lireCreneaux,
+  children,
+}) {
   const [jourChoisi, setJourChoisi] = useState(jourInitial) // null : aujourd'hui, décidé par l'API
   const [creneauChoisi, setCreneauChoisi] = useState(null)
-  const dispo = useChargement((signal) => lireCreneaux(medecin.id, jourChoisi, { signal }), [medecin.id, jourChoisi])
+  const dispo = useChargement(
+    (signal) => chargerCreneaux(medecin.id, jourChoisi, { signal }),
+    [medecin.id, jourChoisi, chargerCreneaux],
+  )
 
   const jours = dispo.donnees ? joursEntre(dispo.donnees.aujourdhui, dispo.donnees.dernier_jour_reservable) : []
   const jourAffiche = jourChoisi ?? dispo.donnees?.date
