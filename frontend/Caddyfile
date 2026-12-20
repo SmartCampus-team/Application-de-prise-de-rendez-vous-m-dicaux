@@ -1,0 +1,39 @@
+# Serveur web de la démonstration (T13) : HTTPS automatique, site React et relais de l'API.
+# DOMAINE vient de docker-compose.yml (fichier .env) ; « localhost » : certificat de l'autorité locale de Caddy.
+# API et SITE ont pour valeurs par défaut celles du conteneur ; on les change pour essayer ce fichier hors Docker.
+
+{$DOMAINE:localhost} {
+	encode zstd gzip
+
+	# /api/sante → http://api:8000/sante ; l'API sait qu'elle est publiée sous /api (uvicorn --root-path)
+	handle_path /api/* {
+		reverse_proxy {$API:api:8000}
+	}
+
+	handle {
+		root * {$SITE:/srv}
+		# Les fichiers de /assets portent une empreinte dans leur nom : ils ne changent jamais.
+		# Le reste (index.html) est revalidé à chaque visite, pour charger aussitôt une nouvelle version.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		# Routes du site (/mes-rendez-vous, /espace-medecin…) : React Router les gère dans index.html
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,0 +1,70 @@
+# Démonstration d'Atlas Santé (T13) : MySQL, API et site, derrière Caddy en HTTPS.
+#   cp .env.example .env    puis remplir les secrets
+#   docker compose up -d --build
+# Mode d'emploi complet : docs/deploiement.md
+
+name: atlas-sante
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: atlas_sante
+      MYSQL_USER: atlas
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?à définir dans .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?à définir dans .env}
+      TZ: Africa/Casablanca
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - donnees-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    # Pas de port publié : seule l'API parle à la base
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      ENVIRONNEMENT: demo
+      DATABASE_URL: mysql+pymysql://atlas:${MYSQL_PASSWORD}@db:3306/atlas_sante?charset=utf8mb4
+      CORS_ORIGINES: https://${DOMAINE:-localhost}
+      JWT_CLE_SECRETE: ${JWT_CLE_SECRETE:?à définir dans .env}
+      JWT_DUREE_MINUTES: ${JWT_DUREE_MINUTES:-120}
+      CHARGER_DONNEES_FICTIVES: ${CHARGER_DONNEES_FICTIVES:-oui}
+      CLINIQUE_NOM: ${CLINIQUE_NOM:-Clinique Atlas}
+      CLINIQUE_ADRESSE: ${CLINIQUE_ADRESSE:-10 avenue des Facultés, Khouribga}
+      CLINIQUE_TELEPHONE: ${CLINIQUE_TELEPHONE:-05 00 00 00 00}
+      TZ: Africa/Casablanca
+    depends_on:
+      db:
+        condition: service_healthy
+    # Pas de port publié : Caddy relaie https://<domaine>/api/ vers api:8000
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    environment:
+      DOMAINE: ${DOMAINE:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - caddy-donnees:/data # certificats HTTPS : à garder d'un redémarrage à l'autre
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  donnees-mysql:
+  caddy-donnees:
+  caddy-config:
