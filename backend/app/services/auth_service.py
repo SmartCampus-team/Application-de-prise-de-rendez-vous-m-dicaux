@@ -22,9 +22,11 @@ class AuthService:
 
     def connecter(self, email: str, mot_de_passe: str) -> ReponseJeton:
         utilisateur = self.repository.par_email(email)
-        empreinte = utilisateur.mot_de_passe_hash if utilisateur else _EMPREINTE_FICTIVE
+        # Même calcul bcrypt avec ou sans compte : la durée de la réponse ne révèle pas si l'adresse existe
+        avec_mot_de_passe = utilisateur is not None and utilisateur.a_un_mot_de_passe
+        empreinte = utilisateur.mot_de_passe_hash if avec_mot_de_passe else _EMPREINTE_FICTIVE
         mot_de_passe_ok = verifier_mot_de_passe(mot_de_passe, empreinte)
-        if utilisateur is None or not mot_de_passe_ok:
+        if not avec_mot_de_passe or not mot_de_passe_ok:
             raise IdentifiantsInvalides
         if not utilisateur.actif:
             raise CompteDesactive
