@@ -95,3 +95,28 @@ try {
 1. Créer `src/pages/MaPage.jsx` (et `MaPage.module.css` si besoin).
 2. Déclarer la route dans `src/App.jsx`, à l'intérieur de `children` pour garder l'en-tête et le pied de page.
 3. Si la page doit apparaître dans le menu, l'ajouter à `LIENS` dans `src/components/Header.jsx`.
+
+## Tests de bout en bout (T12)
+
+Les parcours principaux (visiteur, patient, médecin, secrétariat, administrateur) sont rejoués par Playwright
+sur 7 profils : `chrome`, `edge`, `firefox`, `safari` (WebKit), `telephone` (Pixel 7), `iphone` (iPhone 14)
+et `tablette` (iPad). Chaque test vérifie aussi que la page ne déborde pas horizontalement.
+
+Une fois, pour télécharger les navigateurs de test (Edge doit être installé sur le poste) :
+
+```powershell
+npx playwright install chromium firefox webkit
+```
+
+Puis, avec l'API (port 8000) et le site (port 5173) démarrés sur des données fictives neuves
+(`python -m scripts.donnees_fictives --reinitialiser` dans `backend/`) :
+
+```powershell
+npm run test:e2e                          # les 7 profils
+npm run test:e2e -- --project=firefox     # un seul profil
+npx playwright show-report e2e-rapport    # rapport HTML, avec captures et traces des échecs
+```
+
+Le test du patient réserve puis annule son rendez-vous : on peut relancer les tests sans recharger les données.
+Variables : `E2E_URL` (adresse du site, `http://localhost:5173` par défaut) ; `E2E_CANAL_CHROME=chrome` pour
+utiliser le Chrome du poste au lieu de celui de Playwright.

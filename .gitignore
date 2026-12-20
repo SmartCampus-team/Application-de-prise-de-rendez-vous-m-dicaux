@@ -1,0 +1,34 @@
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Front-end (Node / Vite)
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+e2e-rapport/
+e2e-resultats/
+
+# Back-end (Python)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases SQLite locales
+*.db
+*.sqlite3
