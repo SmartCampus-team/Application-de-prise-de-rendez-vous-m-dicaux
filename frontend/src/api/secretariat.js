@@ -39,3 +39,18 @@ export function creerFichePatient(fiche) {
 export function reserverPourUnPatient(demande) {
   return api.post('/secretariat/rendez-vous', demande)
 }
+
+/** GET /secretariat/medecins/{id}/creneaux : créneaux libres jusqu'au début du créneau, sans délai de 4 h (US23). */
+export function lireCreneauxSecretariat(medecinId, date, options) {
+  return api.get(`/secretariat/medecins/${medecinId}/creneaux${date ? `?date=${date}` : ''}`, options)
+}
+
+/** PATCH /secretariat/rendez-vous/{id}/annulation : renvoie le détail à jour, avec son journal (US23). */
+export function annulerParLeSecretariat(id) {
+  return api.patch(`/secretariat/rendez-vous/${id}/annulation`)
+}
+
+/** PATCH /secretariat/rendez-vous/{id}/creneau : même médecin, nouveau début (US23). */
+export function deplacerParLeSecretariat(id, debut) {
+  return api.patch(`/secretariat/rendez-vous/${id}/creneau`, { debut })
+}
